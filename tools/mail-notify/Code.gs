@@ -1,5 +1,6 @@
 /**
- * kiokuyeon — e-mail staff about new member inquiries / bookings / reports and homepage consultation requests.
+ * kiokuyeon — e-mail staff about new member registrations, member inquiries / bookings / reports and
+ * homepage consultation requests.
  *
  * Runs in Google Apps Script under the Firebase project owner's Google account (no Blaze plan needed).
  * A time trigger calls checkNewInquiries() every minute. It reads Firestore with the owner's own
@@ -29,6 +30,8 @@ const DIGEST_OVER = 5;
 const SOURCES = [
   { collection: 'inquiries', prop: 'LAST_CREATED_AT', label: '会員からの連絡', list: '#/inquiries?status=new', parse: parseInquiry_, mail: inquiryMail_ },
   { collection: 'consults', prop: 'LAST_CONSULT_AT', label: 'ホームページの相談申込', list: '#/consults?status=new', parse: parseConsult_, mail: consultMail_ },
+  // New member registrations (applications/{uid}; createdAt is set only on the first submit).
+  { collection: 'applications', prop: 'LAST_APP_AT', label: '新しい会員登録', list: '#/apps', parse: parseApplication_, mail: applicationMail_ },
 ];
 
 /** Run once: creates the 1-minute trigger and starts from "now" (older items are not mailed). */
@@ -48,7 +51,7 @@ function sendTestMail() {
   MailApp.sendEmail({
     to: to.join(','),
     subject: '【未来結婚情報】メール通知のテスト',
-    body: 'これはテストです。会員からの問い合わせ・相談の予約・通報、ホームページの相談申込が届くと、このアドレスに通知が届きます。\n\n' +
+    body: 'これはテストです。新しい会員登録、会員からの問い合わせ・相談の予約・通報、ホームページの相談申込が届くと、このアドレスに通知が届きます。\n\n' +
       '管理者画面：' + ADMIN_URL,
     name: '未来結婚情報 通知',
   });
@@ -137,6 +140,16 @@ function parseConsult_(doc) {
   };
 }
 
+function parseApplication_(doc) {
+  const f = doc.fields || {};
+  const p = (f.profile && f.profile.mapValue && f.profile.mapValue.fields) || {};
+  return {
+    id: doc.name.split('/').pop(),
+    name: str_(p, 'name'), region: str_(p, 'region'), gender: str_(f, 'gender'), lang: str_(f, 'lang'),
+    createdAt: f.createdAt.timestampValue,
+  };
+}
+
 // The script owner, plus the "email" field of each /admins document (add it when you add an admin).
 function recipients_() {
   const list = call_(FIRESTORE + ':runQuery', { structuredQuery: { from: [{ collectionId: 'admins' }] } });
@@ -186,6 +199,23 @@ function consultMail_(d) {
       '受付：' + when_(d.createdAt),
       '',
       '▶ 開く：' + ADMIN_URL + '#/consult/' + d.id,
+    ].concat(FOOTER).join('\n'),
+  };
+}
+
+function applicationMail_(d) {
+  return {
+    subject: '【会員登録】' + (GENDERS[d.gender] || '') + '：' + (d.name || '-') + '（' + (d.region || '-') + '）',
+    body: [
+      '新しい会員登録が届きました。管理者画面でプロフィールを確認し、審査をお願いします。',
+      '',
+      'お名前：' + (d.name || '-'),
+      '性別：' + (GENDERS[d.gender] || d.gender || '-'),
+      'お住まい：' + (d.region || '-'),
+      '使用言語：' + (LANGS[d.lang] || d.lang || '-'),
+      '受付：' + when_(d.createdAt),
+      '',
+      '▶ 開く：' + ADMIN_URL + '#/app/' + d.id,
     ].concat(FOOTER).join('\n'),
   };
 }
