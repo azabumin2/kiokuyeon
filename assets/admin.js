@@ -11,6 +11,7 @@
     staffUidNote: { ja: 'スタッフの方は、管理者に次のUIDを伝えて登録を依頼してください。', ko: '직원이신 경우 관리자에게 아래 UID를 전달해 등록을 요청하세요.' },
     navHome: { ja: 'ホーム', ko: '홈' },
     navApps: { ja: '登録申請', ko: '등록 신청' },
+    family: { ja: '婚姻歴・子ども', ko: '혼인 이력·자녀' },
     navWomen: { ja: '女性会員', ko: '여성 회원' },
     navMen: { ja: '男性会員', ko: '남성 회원' },
     pending: { ja: '確認待ちの申請', ko: '확인 대기 신청' },
@@ -196,6 +197,17 @@
   function params() { return new URLSearchParams((location.hash.split('?')[1]) || ''); }
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
   function age(p) { return KC.ageFrom((p || {}).birth); }
+  // Short summary for matching lists, e.g. 「婚姻歴 離婚・子ども 2人（12歳・8歳）」.
+  function family(p) {
+    p = p || {};
+    const parts = [];
+    if (p.marital) parts.push(KF.field('marital')[KC.lang] + ' ' + KC.display(KF.field('marital'), 'f', p.marital));
+    if (p.children === 'yes') {
+      parts.push(KF.field('children')[KC.lang] + (p.childrenCount ? ' ' + p.childrenCount + (KC.lang === 'ko' ? '명' : '人') : '')
+        + (p.childrenAges ? '（' + p.childrenAges + '）' : ''));
+    } else if (p.children) parts.push(KF.field('children')[KC.lang] + ' ' + KC.display(KF.field('children'), 'f', p.children));
+    return parts.join('・');
+  }
 
   // ---------- Router ----------
   async function route() {
@@ -524,9 +536,9 @@
         const p = m.profile || {}, rid = 'cand-' + m.id;
         body.append(el('tr', {}, el('td', {}, el('input', { type: 'radio', name: 'cand', value: m.id, id: rid, style: 'width:auto' })),
           el('td', {}, el('label', { for: rid }, p.name || '')), el('td', {}, age(p) ?? ''), el('td', {}, p.region || ''), el('td', {}, p.height || ''),
-          el('td', {}, p.jobDetails || ''), el('td', {}, m.sourceUid ? '' : t('noAccount').split('（')[0])));
+          el('td', {}, p.jobDetails || ''), el('td', {}, family(p)), el('td', {}, m.sourceUid ? '' : t('noAccount').split('（')[0])));
       });
-      list.replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ['', t('name'), t('age'), t('region'), KF.field('height')[KC.lang], KF.field('jobDetails')[KC.lang], ''].map((h) => el('th', {}, h)))), body));
+      list.replaceChildren(el('table', {}, el('thead', {}, el('tr', {}, ['', t('name'), t('age'), t('region'), KF.field('height')[KC.lang], KF.field('jobDetails')[KC.lang], t('family'), ''].map((h) => el('th', {}, h)))), body));
     };
     filter.addEventListener('input', draw); draw();
     const note = el('textarea', { id: 'intro-note', rows: 4, maxlength: 1000 });
@@ -558,7 +570,10 @@
     page(el('p', {}, el('a', { href: '#/member/' + id }, '← ', pr.name || '')),
       el('section', { class: 'card' }, el('h1', {}, t('introduceTitle'), '：', pr.name || '', '（', t(me.gender), '・', t('age'), ' ', age(pr) ?? '-', '）'),
         el('p', { class: 'muted' }, t('introduceHelp')),
-        el('p', { class: 'muted' }, KF.field('prefMinAge')[KC.lang], ' ', pr.prefMinAge ?? '-', ' / ', KF.field('prefMaxAge')[KC.lang], ' ', pr.prefMaxAge ?? '-', ' / ', KF.field('prefMinHeight')[KC.lang], ' ', pr.prefMinHeight ?? '-')),
+        el('p', { class: 'muted' }, KF.field('prefMinAge')[KC.lang], ' ', pr.prefMinAge ?? '-', ' / ', KF.field('prefMaxAge')[KC.lang], ' ', pr.prefMaxAge ?? '-', ' / ', KF.field('prefMinHeight')[KC.lang], ' ', pr.prefMinHeight ?? '-'),
+        el('p', { class: 'muted' }, ['prefPartnerMarital', 'prefPartnerChildren', 'prefChildMaxAge'].map((k) => {
+          const f = KF.field(k); return KF.label(f, me.gender === 'male' ? 'm' : 'f', KC.lang) + ' ' + (KC.display(f, 'f', pr[k]) || '-');
+        }).join(' / '))),
       el('section', { class: 'card' }, el('h2', { style: 'margin-top:0' }, t('candidates'), ' (', cands.length, ')'),
         el('label', { class: 'field', for: 'cand-q', style: 'max-width:320px;margin-bottom:12px' }, el('span', {}, t('search')), filter), list),
       el('section', { class: 'card' },
