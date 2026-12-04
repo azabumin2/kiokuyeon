@@ -112,7 +112,9 @@ def page_index(t: dict, lang: str) -> str:
             f'<div class="hero-text wrap"><p class="eyebrow">{t["brand_line"]}</p><h1>{t["hero_h"]}</h1><p class="sub">{t["hero_sub"]}</p>'
             f'<p class="women-free"><strong>{t["women_free"]}</strong><span>{t["women_free_sub"]}</span></p>'
             f'<p class="free" data-setting="freeConsult" hidden>{t["free_badge"]}</p>'
-            f'<div class="btns"><a class="btn primary" href="/{lang}/contact.html#form">{t["cta_book"]}</a>'
+            f'<div class="btns">'
+            + (f'<a class="btn line" data-setting="lineUrl" hidden target="_blank" rel="noopener">{t["btn_line"]}</a>' if lang == 'ja' else '')
+            + f'<a class="btn primary" href="/{lang}/contact.html#form">{t["cta_book"]}</a>'
             f'<a class="btn ghost" href="/{lang}/stories.html">{t["cta_stories"]}</a></div>'
             f'<p class="img-note">{t["img_note"]}</p></div></section>')
     videos = section('videos', t['videos_h'], video_block(t, 4), t['videos_sub'])

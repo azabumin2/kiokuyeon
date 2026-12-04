@@ -18,7 +18,7 @@ import templates  # noqa: E402
 LANGS = ['ja', 'ko', 'en']
 PAGES = list(templates.PAGES)
 NAV = ['about', 'service', 'flow', 'stories', 'column', 'faq', 'company']
-VERSION = '20261117a'
+VERSION = '20261205a'
 SITE = 'https://kiokuyeon.com'
 FONTS = {
     'ja': 'family=Noto+Serif+JP:wght@500;600;700;800',
@@ -136,6 +136,9 @@ def header(t: dict, lang: str, page: str) -> str:
 def footer(t: dict, lang: str) -> str:
     f = templates.FACTS
     links = ''.join(f'<a href="{url(lang, p)}">{t["nav_" + p]}</a>' for p in NAV + ['contact', 'privacy'])
+    # Japanese pages: LINE next to the booking button (shown only when site/settings.lineUrl is set).
+    sticky_line = (f'<a class="line" data-setting="lineUrl" hidden target="_blank" rel="noopener">{t["btn_line"]}</a>'
+                   if lang == 'ja' else '')
     return f'''<footer class="foot">
 <div class="wrap">
 <p class="foot-brand">{t['site_name']}</p>
@@ -145,7 +148,7 @@ def footer(t: dict, lang: str) -> str:
 <p class="copy">© {t['site_name']}</p>
 </div>
 </footer>
-<a class="sticky-cta" href="/{lang}/contact.html#form">{t['cta_book']}</a>
+<div class="sticky-cta">{sticky_line}<a href="/{lang}/contact.html#form">{t['cta_book']}</a></div>
 <script src="/site/site.js?v={VERSION}" defer></script>'''
 
 
