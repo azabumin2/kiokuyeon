@@ -28,9 +28,16 @@ def para(text: str) -> str:
     return ''.join(f'<p>{p.strip()}</p>' for p in text.split('\n\n') if p.strip())
 
 
-def photo(src: str, alt: str, t: dict, cls: str = '') -> str:
+def photo(src: str, alt: str, t: dict, cls: str = '', note: str = '') -> str:
+    """note: caption for real photos; stock/AI images get the default 「イメージ写真」."""
     return (f'<figure class="photo {cls}"><img src="/site/img/{src}" alt="{e(alt)}" loading="lazy" decoding="async">'
-            f'<figcaption>{e(t["img_note"])}</figcaption></figure>')
+            f'<figcaption>{e(note or t["img_note"])}</figcaption></figure>')
+
+
+def office_block(t: dict) -> str:
+    """Real photos of the Seoul office (faces in framed photos blurred by img-src/office/prepare_office.py)."""
+    return (f'<div class="office">{photo("office-main.webp", t["office_alt"], t, note=t["office_cap"])}'
+            f'{photo("office-certs.webp", t["office_certs_alt"], t, "wide", note=t["office_certs_cap"])}</div>')
 
 
 def section(cls: str, title: str, inner: str, sub: str = '', anchor: str = '') -> str:
@@ -128,7 +135,7 @@ def page_index(t: dict, lang: str) -> str:
                       f'<a class="more" href="/{lang}/service.html">{t["more_service"]}</a></div></div>', t['sup_sub'])
     flow = section('flow', t['flow_h'], steps(t) + f'<a class="more" href="/{lang}/flow.html">{t["more_flow"]}</a>', t['flow_sub'])
     base = section('base', t['base_h'],
-                   f'<div class="split">{photo("seoul.webp", t["seoul_alt"], t)}<div><div class="card"><h3>{t["hq_h"]}</h3><p>{t["hq_b"]}</p></div>{japan_block(t)}</div></div>')
+                   f'<div class="split">{photo("office-main.webp", t["office_alt"], t, note=t["office_cap"])}<div><div class="card"><h3>{t["hq_h"]}</h3><p>{t["hq_b"]}</p></div>{japan_block(t)}</div></div>')
     faq = section('faqs', t['faq_h'], faq_items(t, [1, 2, 3, 4]) + f'<a class="more" href="/{lang}/faq.html">{t["more_faq"]}</a>')
     cta = section('cta', t['cta_h'], f'<p>{t["cta_b"]}</p>' + contact_buttons(t, lang))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
@@ -177,6 +184,7 @@ def page_faq(t: dict, lang: str) -> str:
 
 def page_company(t: dict, lang: str) -> str:
     return (section('company', t['co_h'], company_table(t) + f'<p class="note">{t["co_note"]}</p>')
+            + section('office', t['office_h'], office_block(t), t['office_sub'])
             + section('certs', t['docs_h'], docs_gallery(t), t['docs_sub'])
             + section('insurance', t['ins_sec_h'], insurance_card(t))
             + section('base', t['base_h'], f'<div class="card"><h3>{t["hq_h"]}</h3><p>{t["hq_b"]}</p></div>{japan_block(t)}'))

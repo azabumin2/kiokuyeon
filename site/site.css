@@ -99,6 +99,8 @@ p { margin: 0 0 1em; }
 @media (min-width: 860px) { .split { grid-template-columns: 1fr 1fr; } .split2 { grid-template-columns: 1.1fr 1fr; align-items: start; } }
 .photo { margin: 0; }
 .photo img { border-radius: var(--radius); width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.photo.wide img { aspect-ratio: auto; }
+.office { display: grid; gap: 20px; max-width: 900px; margin: 0 auto; }
 .photo figcaption { font-size: .72rem; color: var(--muted); text-align: right; margin-top: 4px; }
 .ticks { list-style: none; padding: 0; margin: 0 0 1em; }
 .ticks li { padding-left: 1.4em; position: relative; margin: .4em 0; }
