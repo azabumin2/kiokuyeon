@@ -88,6 +88,8 @@ T = {
     'office_sub': 'Consultations, member care and introductions are handled by the staff at this office.',
     'office_alt': 'Inside our head office in Jongno, Seoul',
     'office_cap': 'Our head office in Jongno, Seoul (actual photo)',
+    'office_consult_alt': 'Consultation area at our Seoul office, with photos of couples who married through us on the shelves',
+    'office_consult_cap': 'Our consultation area, with photos of couples who married through us (actual photo)',
     'office_certs_alt': 'Agency registration, business registration and guarantee insurance certificates on display at the office',
     'office_certs_cap': 'Certificates on display at our office (actual photo)',
     'hq_h': 'Head office (Jongno, Seoul)',

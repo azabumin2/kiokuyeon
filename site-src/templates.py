@@ -35,8 +35,9 @@ def photo(src: str, alt: str, t: dict, cls: str = '', note: str = '') -> str:
 
 
 def office_block(t: dict) -> str:
-    """Real photos of the Seoul office (faces in framed photos blurred by img-src/office/prepare_office.py)."""
+    """Real photos of the Seoul office (made by img-src/office/prepare_office.py)."""
     return (f'<div class="office">{photo("office-main.webp", t["office_alt"], t, note=t["office_cap"])}'
+            f'{photo("office-consult.webp", t["office_consult_alt"], t, note=t["office_consult_cap"])}'
             f'{photo("office-certs.webp", t["office_certs_alt"], t, "wide", note=t["office_certs_cap"])}</div>')
 
 
