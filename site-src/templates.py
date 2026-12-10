@@ -115,6 +115,20 @@ def japan_block(t: dict) -> str:
 
 # ---------------------------------------------------------------- pages
 
+# Banner links on the Japanese top page (images supplied by the owner, 2026-12-10). All go to the contact form.
+BANNERS = [('banner-omiai.webp', 'オンラインお見合い実施中！自宅で婚活'),
+           ('banner-consult-red.webp', 'オンライン個別相談 予約受付中'),
+           ('banner-consult-green.webp', 'オンライン個別相談 予約受付中'),
+           ('banner-consult-blue.webp', 'オンライン個別相談 予約受付中')]
+
+
+def banner_rail(lang: str) -> str:
+    """Wide screens: fixed column on the right edge. Narrow screens: 2-column grid under the hero."""
+    links = ''.join(f'<a href="/{lang}/contact.html#form"><img src="/site/img/{src}" alt="{e(alt)}" width="360" height="180" loading="lazy"></a>'
+                    for src, alt in BANNERS)
+    return f'<aside class="banner-rail" aria-label="ご案内">{links}</aside>'
+
+
 def page_index(t: dict, lang: str) -> str:
     hero = (f'<section class="hero"><div class="hero-img"><img src="/site/img/hero.webp" alt="{e(t["hero_alt"])}" fetchpriority="high"></div>'
             f'<div class="hero-text wrap"><p class="eyebrow">{t["brand_line"]}</p><h1>{t["hero_h"]}</h1><p class="sub">{t["hero_sub"]}</p>'
@@ -141,7 +155,8 @@ def page_index(t: dict, lang: str) -> str:
     cta = section('cta', t['cta_h'], f'<p>{t["cta_b"]}</p>' + contact_buttons(t, lang))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/{lang}/company.html">{t["more_company"]}</a>')
-    return hero + videos + trust + support + flow + base + faq + cta + co
+    rail = banner_rail(lang) if lang == 'ja' else ''
+    return hero + rail + videos + trust + support + flow + base + faq + cta + co
 
 
 def page_about(t: dict, lang: str) -> str:
