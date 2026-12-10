@@ -115,18 +115,30 @@ def japan_block(t: dict) -> str:
 
 # ---------------------------------------------------------------- pages
 
-# Banner links on the Japanese top page (images supplied by the owner, 2026-12-10). All go to the contact form.
-BANNERS = [('banner-omiai.webp', 'オンラインお見合い実施中！自宅で婚活'),
+# Banner links on the top page of each language (images supplied by the owner, 2026-12-10).
+# All go to that language's contact form.
+BANNERS = {
+    'ja': [('banner-omiai.webp', 'オンラインお見合い実施中！自宅で婚活'),
            ('banner-consult-red.webp', 'オンライン個別相談 予約受付中'),
            ('banner-consult-green.webp', 'オンライン個別相談 予約受付中'),
-           ('banner-consult-blue.webp', 'オンライン個別相談 予約受付中')]
+           ('banner-consult-blue.webp', 'オンライン個別相談 予約受付中')],
+    'ko': [('banner-omiai-ko.webp', '온라인 맞선 진행 중! 집에서 시작하는 인연'),
+           ('banner-consult-red-ko.webp', '온라인 1:1 상담 예약 접수 중'),
+           ('banner-consult-green-ko.webp', '온라인 1:1 상담 예약 접수 중'),
+           ('banner-consult-blue-ko.webp', '온라인 1:1 상담 예약 접수 중')],
+    'en': [('banner-omiai-en.webp', 'Online Matchmaking Now! Meet from Home'),
+           ('banner-consult-red-en.webp', 'Online 1-on-1 consultation: book now'),
+           ('banner-consult-green-en.webp', 'Online 1-on-1 consultation: book now'),
+           ('banner-consult-blue-en.webp', 'Online 1-on-1 consultation: book now')],
+}
+BANNER_LABEL = {'ja': 'ご案内', 'ko': '안내', 'en': 'Information'}
 
 
 def banner_rail(lang: str) -> str:
     """Wide screens: fixed column on the right edge. Narrow screens: 2-column grid under the hero."""
     links = ''.join(f'<a href="/{lang}/contact.html#form"><img src="/site/img/{src}" alt="{e(alt)}" width="360" height="180" loading="lazy"></a>'
-                    for src, alt in BANNERS)
-    return f'<aside class="banner-rail" aria-label="ご案内">{links}</aside>'
+                    for src, alt in BANNERS[lang])
+    return f'<aside class="banner-rail" aria-label="{BANNER_LABEL[lang]}">{links}</aside>'
 
 
 def page_index(t: dict, lang: str) -> str:
@@ -155,7 +167,7 @@ def page_index(t: dict, lang: str) -> str:
     cta = section('cta', t['cta_h'], f'<p>{t["cta_b"]}</p>' + contact_buttons(t, lang))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/{lang}/company.html">{t["more_company"]}</a>')
-    rail = banner_rail(lang) if lang == 'ja' else ''
+    rail = banner_rail(lang)
     return hero + rail + videos + trust + support + flow + base + faq + cta + co
 
 
