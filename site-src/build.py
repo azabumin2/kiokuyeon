@@ -18,7 +18,7 @@ import templates  # noqa: E402
 LANGS = ['ja', 'ko', 'en']
 PAGES = list(templates.PAGES)
 NAV = ['about', 'service', 'flow', 'stories', 'column', 'faq', 'company']
-VERSION = '20261210d'
+VERSION = '20261214a'
 SITE = 'https://kiokuyeon.com'
 FONTS = {
     'ja': 'family=Noto+Serif+JP:wght@500;600;700;800',
@@ -122,12 +122,15 @@ def header(t: dict, lang: str, page: str) -> str:
     langs = '｜'.join(
         f'<a href="{url(l, page)}" lang="{l}" hreflang="{l}" data-lang="{l}"{" aria-current=\"true\"" if l == lang else ""}>{n}</a>'
         for l, n in LANG_NAMES)
+    # Japanese pages: J&K MUSUBI logo at the right end of the header (site-src/prepare_jkmusubi.py).
+    partner = ('<img class="partner-logo" src="/site/img/logo-jkmusubi.webp" alt="J&amp;K MUSUBI 心を込めて全力でサポート" width="381" height="107">'
+               if lang == 'ja' else '')
     return f'''<header class="top">
 <div class="wrap bar">
 <a class="logo" href="{url(lang, 'index')}" aria-label="{templates.e(t['site_name'])}"><img src="/site/img/logo-soft.png" alt="{templates.e(t['logo_alt'])}" width="232" height="59"></a>
 <nav class="langs" aria-label="Language">{langs}</nav>
 <a class="member" href="/join/">{t['member_btn']}</a>
-<button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">{t['menu']}</button>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">{t['menu']}</button>{partner}
 </div>
 <nav id="gnav" class="gnav" aria-label="{templates.e(t['menu'])}"><ul class="wrap">{nav}<li class="cta-li"><a class="btn primary small" href="/{lang}/contact.html#form">{t['cta_book']}</a></li></ul></nav>
 </header>'''

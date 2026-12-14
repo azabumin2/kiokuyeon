@@ -238,6 +238,19 @@ h3 { font-size: 1.28rem; }
 .bar { min-height: 76px; }
 @media (max-width: 640px) { .logo img { width: 184px; } }
 @media (max-width: 360px) { .logo img { width: 152px; } }
+/* J&K MUSUBI logo (ja pages): right end of the header; on narrow screens it shares a second row with the languages */
+.partner-logo { width: 214px; height: auto; flex: none; margin-left: 6px; }
+.bar:has(.partner-logo) .logo { flex: none; }
+@media (max-width: 900px) {
+  .bar:has(.partner-logo) { flex-wrap: wrap; gap: 6px 10px; padding-top: 8px; padding-bottom: 6px; }
+  .bar:has(.partner-logo) .logo { flex: 1 0 auto; }
+  .bar:has(.partner-logo) .langs { order: 3; width: auto; flex: 1 1 calc(100% - 170px); margin-left: 0; text-align: left; border-top: 0; padding-top: 0; }
+  .partner-logo { order: 4; width: 150px; margin: 0; }
+}
+@media (max-width: 640px) { .partner-logo { width: 124px; } }
+@media (max-width: 412px) { .bar:has(.partner-logo) .logo img { width: 144px; } }
+@media (max-width: 374px) { .bar:has(.partner-logo) .logo img { width: 128px; } .partner-logo { width: 112px; } }
+@media (max-width: 340px) { .bar:has(.partner-logo) .logo img { width: 90px; } .partner-logo { width: 92px; } }
 /* Don't break Korean words across lines; Japanese headings break at natural phrases where supported */
 html:lang(ko) h1, html:lang(ko) h2, html:lang(ko) h3, html:lang(ko) p, html:lang(ko) li, html:lang(ko) summary { word-break: keep-all; overflow-wrap: anywhere; }
 html:lang(ja) h1, html:lang(ja) h2, html:lang(ja) h3 { word-break: auto-phrase; }
