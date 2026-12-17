@@ -172,7 +172,9 @@
       const v = (k) => String(fd.get(k) || '').trim();
       if (v('website')) { form.reset(); return show(msgs.msgSent); } // bots fill the hidden field
       const data = { nickname: v('nickname'), region: v('region'), age: v('age'), method: v('method'), contact: v('contact'), body: v('body') };
-      if (Object.values(data).some((x) => !x) || !fd.get('consent') || data.contact.length < 3) return show(msgs.msgMissing, true);
+      const hasCountry = !!form.querySelector('input[name="country"]');
+      const countries = fd.getAll('country').map(String);
+      if (Object.values(data).some((x) => !x) || !fd.get('consent') || data.contact.length < 3 || (hasCountry && !countries.length)) return show(msgs.msgMissing, true);
       let last = 0;
       try { last = Number(localStorage.getItem('kiokuyeon-consult-at')) || 0; } catch (e) { /* ignore */ }
       if (Date.now() - last < 60000) return show(msgs.msgWait, true);
@@ -182,6 +184,7 @@
       const name = `projects/${PROJECT}/databases/(default)/documents/consults/${id}`;
       const f = {};
       Object.entries(data).forEach(([k, x]) => { f[k] = { stringValue: x }; });
+      if (hasCountry) f.country = { arrayValue: { values: countries.map((x) => ({ stringValue: x })) } };
       f.consent = { booleanValue: true };
       f.lang = { stringValue: lang };
       f.status = { stringValue: 'new' };

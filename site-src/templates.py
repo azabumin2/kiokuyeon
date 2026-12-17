@@ -105,6 +105,29 @@ def video_block(t: dict, limit: int) -> str:
             f'<div class="card empty" data-videos-empty>{para(t["videos_empty"])}</div>')
 
 
+# Korean pages only: Korean men can also meet women from Laos and Indonesia.
+COUNTRIES = [('japan', '일본'), ('laos', '라오스'), ('indonesia', '인도네시아')]
+KO_COUNTRY = {
+    'chip': '맞선 대응 국가　일본 · 라오스 · 인도네시아',
+    'h': '일본·라오스·인도네시아 여성과의 만남',
+    'sub': '한국 남성 회원은 일본 여성뿐 아니라 라오스, 인도네시아 여성과의 맞선도 진행합니다.',
+    'cards': [('일본', '일본 여성과의 맞선을 진행합니다. 온라인·대면 맞선 모두 일정을 조율합니다.'),
+              ('라오스', '라오스 여성과의 맞선을 진행합니다. 진행 방법과 일정은 개별 상담에서 안내합니다.'),
+              ('인도네시아', '인도네시아 여성과의 맞선을 진행합니다. 진행 방법과 일정은 개별 상담에서 안내합니다.')],
+    'note': '원하시는 상대 국가는 개별 상담 신청서에서 고르실 수 있습니다(여러 나라 선택 가능).',
+    'f_label': '희망 상대 국가(여러 개 선택 가능)',
+}
+
+
+def country_section(lang: str) -> str:
+    if lang != 'ko':
+        return ''
+    k = KO_COUNTRY
+    return section('countries', k['h'], cards(k['cards'], 'cards three')
+                   + f'<p class="note center">{k["note"]}</p>'
+                   + f'<div class="btns center"><a class="btn primary" href="/{lang}/contact.html#form">개별 상담 예약하기</a></div>', k['sub'])
+
+
 def japan_block(t: dict) -> str:
     return (f'<div class="card" data-setting="japanOffice">'
             f'<h3>{t["jp_h"]}</h3>'
@@ -145,7 +168,8 @@ def page_index(t: dict, lang: str) -> str:
     hero = (f'<section class="hero"><div class="hero-img"><img src="/site/img/hero.webp" alt="{e(t["hero_alt"])}" fetchpriority="high"></div>'
             f'<div class="hero-text wrap"><p class="eyebrow">{t["brand_line"]}</p><h1>{t["hero_h"]}</h1><p class="sub">{t["hero_sub"]}</p>'
             f'<p class="women-free"><strong>{t["women_free"]}</strong><span>{t["women_free_sub"]}</span></p>'
-            f'<p class="free" data-setting="freeConsult" hidden>{t["free_badge"]}</p>'
+            + (f'<p class="country-chip">{KO_COUNTRY["chip"]}</p>' if lang == 'ko' else '')
+            + f'<p class="free" data-setting="freeConsult" hidden>{t["free_badge"]}</p>'
             f'<div class="btns">'
             + (f'<a class="btn line" data-setting="lineUrl" hidden target="_blank" rel="noopener">{t["btn_line"]}</a>' if lang == 'ja' else '')
             + f'<a class="btn primary" href="/{lang}/contact.html#form">{t["cta_book"]}</a>'
@@ -168,7 +192,7 @@ def page_index(t: dict, lang: str) -> str:
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/{lang}/company.html">{t["more_company"]}</a>')
     rail = banner_rail(lang)
-    return hero + rail + videos + trust + support + flow + base + faq + cta + co
+    return hero + rail + country_section(lang) + videos + trust + support + flow + base + faq + cta + co
 
 
 def page_about(t: dict, lang: str) -> str:
@@ -180,7 +204,7 @@ def page_about(t: dict, lang: str) -> str:
 def page_service(t: dict, lang: str) -> str:
     items = [(t[f'svc{i}_h'], t[f'svc{i}_b']) for i in range(1, 8)]
     staff = f'<div class="card" data-setting="staffInfo" hidden><h3>{t["staff_h"]}</h3><p data-text></p></div>'
-    return (section('service', t['svc_h'], cards(items), t['svc_sub'])
+    return (section('service', t['svc_h'], cards(items), t['svc_sub']) + country_section(lang)
             + section('culture', t['culture_h'],
                       f'<div class="split">{photo("consult.webp", t["consult_alt"], t)}<div class="prose">{para(t["culture_body"])}</div></div>{staff}'))
 
@@ -227,7 +251,10 @@ def page_contact(t: dict, lang: str) -> str:
             f'<label><span>{t["f_region"]}<em>{t["req"]}</em></span><input name="region" maxlength="60" required placeholder="{e(t["f_region_ph"])}"></label>'
             f'<label><span>{t["f_age"]}<em>{t["req"]}</em></span><select name="age" required><option value=""></option>'
             + opt('age', [('20s', 'age20'), ('30s', 'age30'), ('40s', 'age40'), ('50s', 'age50'), ('60s+', 'age60')]) + '</select></label>'
-            f'<label><span>{t["f_method"]}<em>{t["req"]}</em></span><select name="method" required><option value=""></option>' + opt('m', methods) + '</select></label>'
+            + (f'<fieldset class="countries wide"><legend>{KO_COUNTRY["f_label"]}<em>{t["req"]}</em></legend>'
+               + ''.join(f'<label class="check"><input type="checkbox" name="country" value="{v}"> <span>{n}</span></label>' for v, n in COUNTRIES)
+               + '</fieldset>' if lang == 'ko' else '')
+            + f'<label><span>{t["f_method"]}<em>{t["req"]}</em></span><select name="method" required><option value=""></option>' + opt('m', methods) + '</select></label>'
             f'<label><span>{t["f_contact"]}<em>{t["req"]}</em></span><input name="contact" maxlength="120" required placeholder="{e(t["f_contact_ph"])}"></label>'
             f'<label class="wide"><span>{t["f_body"]}<em>{t["req"]}</em></span><textarea name="body" rows="6" maxlength="2000" required placeholder="{e(t["f_body_ph"])}"></textarea></label>'
             f'<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>'

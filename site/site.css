@@ -265,3 +265,13 @@ html:lang(ja) h1, html:lang(ja) h2, html:lang(ja) h3 { word-break: auto-phrase; 
   .banner-rail { position: fixed; right: 14px; top: 146px; z-index: 15; width: 200px; grid-template-columns: 1fr; gap: 1cm; margin: 0; padding: 0; max-height: calc(100vh - 160px); overflow-y: auto; }
   body:has(.banner-rail) main { padding-right: 228px; }
 }
+
+/* Korean pages: partner countries (Japan / Laos / Indonesia) */
+.country-chip { display: inline-block; margin: .9em auto 0; padding: 6px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--navy); font-weight: 700; font-size: .92rem; letter-spacing: .02em; }
+.cards.three { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.note.center, .btns.center { text-align: center; justify-content: center; }
+.consult fieldset.countries { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.consult fieldset.countries legend { width: 100%; padding: 0; margin-bottom: 6px; font-weight: 600; color: var(--navy); font-size: .95rem; }
+.consult fieldset.countries legend em { font-style: normal; font-size: .72rem; color: var(--rose-dk); margin-left: 6px; font-weight: 400; }
+.consult fieldset.countries .check { gap: 6px; align-items: center; }
+.consult fieldset.countries .check input { margin-top: 0; }
