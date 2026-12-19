@@ -183,7 +183,7 @@ def page_index(t: dict, lang: str) -> str:
     support = section('support', t['sup_h'],
                       f'<div class="split">{photo("walk.webp", t["walk_alt"], t)}<div>{para(t["sup_body"])}'
                       f'<ul class="ticks"><li>{t["sup_li1"]}</li><li>{t["sup_li2"]}</li><li>{t["sup_li3"]}</li><li>{t["sup_li4"]}</li></ul>'
-                      f'<a class="more" href="/{lang}/service.html">{t["more_service"]}</a></div></div>', t['sup_sub'])
+                      f'<a class="more" href="/{lang}/service.html">{t["more_service"]}</a><a class="more tight" href="/{lang}/column.html">{t["more_column"]}</a></div></div>', t['sup_sub'])
     flow = section('flow', t['flow_h'], steps(t) + f'<a class="more" href="/{lang}/flow.html">{t["more_flow"]}</a>', t['flow_sub'])
     base = section('base', t['base_h'],
                    f'<div class="split">{photo("office-main.webp", t["office_alt"], t, note=t["office_cap"])}<div><div class="card"><h3>{t["hq_h"]}</h3><p>{t["hq_b"]}</p></div>{japan_block(t)}</div></div>')
@@ -225,13 +225,13 @@ def page_stories(t: dict, lang: str) -> str:
 
 
 def page_column(t: dict, lang: str) -> str:
-    toc = '<ul class="toc">' + ''.join(f'<li><a href="#c{i}">{t[f"col{i}_h"]}</a></li>' for i in range(1, 4)) + '</ul>'
-    arts = ''.join(f'<article class="column" id="c{i}"><h3>{t[f"col{i}_h"]}</h3>{para(t[f"col{i}_b"])}</article>' for i in range(1, 4))
+    toc = '<ul class="toc">' + ''.join(f'<li><a href="#c{i}">{t[f"col{i}_h"]}</a></li>' for i in range(1, 8)) + '</ul>'
+    arts = ''.join(f'<article class="column" id="c{i}"><h3>{t[f"col{i}_h"]}</h3>{para(t[f"col{i}_b"])}</article>' for i in range(1, 8))
     return section('columns', t['col_h'], toc + arts, t['col_sub'])
 
 
 def page_faq(t: dict, lang: str) -> str:
-    return section('faqs', t['faq_h'], faq_items(t, list(range(1, 9))))
+    return section('faqs', t['faq_h'], faq_items(t, list(range(1, 13))))
 
 
 def page_company(t: dict, lang: str) -> str:

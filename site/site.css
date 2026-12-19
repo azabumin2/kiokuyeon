@@ -69,6 +69,7 @@ p { margin: 0 0 1em; }
 .btn.kakao { background: #FEE500; border-color: #FEE500; color: #191919; }
 .btn:disabled { opacity: .5; cursor: default; }
 .more { display: block; width: fit-content; margin: 1.6em auto 0; color: var(--navy); }
+.more.tight { margin-top: 0; }
 
 /* hero */
 .hero { position: relative; }
