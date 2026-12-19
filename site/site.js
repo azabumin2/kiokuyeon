@@ -114,6 +114,8 @@
       const empty = box.parentElement.querySelector('[data-videos-empty]');
       const items = list.slice(0, Number(box.dataset.limit) || 4);
       box.hidden = !items.length;
+      const hideSec = box.closest('section.hide-empty');
+      if (hideSec) hideSec.hidden = !items.length;
       if (empty) empty.hidden = !!items.length;
       box.replaceChildren(...items.map((v) => {
         const title = loc(v.title) || '';
@@ -166,15 +168,48 @@
     const msgs = document.querySelector('[data-msg-sent]').dataset;
     const out = form.querySelector('.result');
     const show = (text, bad) => { out.hidden = false; out.textContent = text; out.classList.toggle('bad', !!bad); };
+    // Red frame + short message under one field; cleared as soon as the visitor edits it.
+    function mark(n, text) {
+      const box = n.closest('fieldset') || n.closest('label');
+      let m = box.querySelector('.err');
+      box.classList.toggle('invalid', !!text);
+      if (n.type !== 'checkbox' || n.name === 'consent') n.setAttribute('aria-invalid', String(!!text));
+      if (!text) { if (m) m.remove(); return; }
+      if (!m) { m = document.createElement('small'); m.className = 'err'; box.append(m); }
+      m.textContent = text;
+    }
+    ['input', 'change'].forEach((type) => form.addEventListener(type, (ev) => {
+      if (!ev.target.name) return;
+      mark(ev.target, '');
+      if (!form.querySelector('.invalid')) out.hidden = true;
+    }));
+    // The contact field follows the chosen method (LINE ID / mail / phone).
+    const contact = form.elements.contact;
+    const hintLine = form.querySelector('[data-hint-line]');
+    form.elements.method.addEventListener('change', () => {
+      const m = form.elements.method.value;
+      contact.placeholder = contact.dataset['ph' + m.charAt(0).toUpperCase() + m.slice(1)] || '';
+      contact.inputMode = m === 'email' ? 'email' : m === 'phone' ? 'tel' : 'text';
+      if (hintLine) hintLine.hidden = m !== 'line';
+    });
+    const BLANK = '（未記入 / 미기입）'; // optional fields left empty (the rules expect at least one character)
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const fd = new FormData(form);
       const v = (k) => String(fd.get(k) || '').trim();
       if (v('website')) { form.reset(); return show(msgs.msgSent); } // bots fill the hidden field
-      const data = { nickname: v('nickname'), region: v('region'), age: v('age'), method: v('method'), contact: v('contact'), body: v('body') };
+      const data = { nickname: v('nickname'), region: v('region') || BLANK, age: v('age'), method: v('method'), contact: v('contact'), body: v('body') || BLANK };
       const hasCountry = !!form.querySelector('input[name="country"]');
       const countries = fd.getAll('country').map(String);
-      if (Object.values(data).some((x) => !x) || !fd.get('consent') || data.contact.length < 3 || (hasCountry && !countries.length)) return show(msgs.msgMissing, true);
+      const bad = [];
+      const flag = (n, text) => { mark(n, text); bad.push(n); };
+      if (!data.nickname) flag(form.elements.nickname, msgs.msgErr);
+      if (!data.age) flag(form.elements.age, msgs.msgErrSel);
+      if (hasCountry && !countries.length) flag(form.querySelector('input[name="country"]'), msgs.msgErrSel);
+      if (!data.method) flag(form.elements.method, msgs.msgErrSel);
+      if (data.contact.length < 3) flag(contact, msgs.msgErr);
+      if (!fd.get('consent')) flag(form.elements.consent, msgs.msgErrConsent);
+      if (bad.length) { show(msgs.msgMissing, true); bad[0].focus(); return undefined; }
       let last = 0;
       try { last = Number(localStorage.getItem('kiokuyeon-consult-at')) || 0; } catch (e) { /* ignore */ }
       if (Date.now() - last < 60000) return show(msgs.msgWait, true);

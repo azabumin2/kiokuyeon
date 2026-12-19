@@ -4,8 +4,26 @@
   'use strict';
   const { el, t } = KC;
   KC.addStrings({
-    heroTitle: { ja: '会員登録のご案内', ko: '회원 등록 안내' },
-    heroText: { ja: 'ログインして、ご本人のプロフィールをご登録ください。担当スタッフが内容を確認のうえご連絡いたします。', ko: '로그인한 뒤 본인 프로필을 등록해 주세요. 담당자가 내용을 확인한 후 연락드립니다.' },
+    brand: { ja: '기억・연 Kiokuyeon', ko: '기억・연 Kiokuyeon' },
+    tagline: { ja: '未来結婚情報｜日韓国際結婚相談', ko: '미래결혼정보｜한일 국제결혼 상담' },
+    heroTitle: { ja: '会員登録・ログイン', ko: '회원 등록·로그인' },
+    heroText: { ja: 'ご登録後、担当スタッフが内容を確認してご連絡いたします。', ko: '등록하시면 담당자가 내용을 확인한 후 연락드립니다.' },
+    pt1: { ja: '必須項目は6つだけ。残りはあとから追加できます', ko: '필수 항목은 6개뿐입니다. 나머지는 나중에 추가할 수 있습니다' },
+    pt2: { ja: '女性会員は、ご利用料金すべて無料', ko: '여성 회원은 이용 요금 전액 무료' },
+    pt3: { ja: 'ほかの会員に一覧で公開されることはありません', ko: '다른 회원에게 목록으로 공개되지 않습니다' },
+    login: { ja: 'Googleで登録・ログイン', ko: 'Google로 가입·로그인' },
+    inApp: { ja: 'アプリ内のブラウザでは、Googleでのログインができません。下のメールアドレスで登録するか、SafariやChromeで開いてください。', ko: '앱 안의 브라우저에서는 Google 로그인을 할 수 없습니다. 아래 이메일로 가입하시거나 Safari·Chrome으로 열어 주세요.' },
+    openBrowser: { ja: 'いつものブラウザで開く', ko: '기본 브라우저로 열기' },
+    secNeed: { ja: '1. 必須項目（6つ）', ko: '1. 필수 항목（6개）' },
+    secMore: { ja: '2. くわしいプロフィール（任意）', ko: '2. 자세한 프로필（선택）' },
+    secMoreNote: { ja: 'ここは空欄のままでも登録できます。スタッフが確認を始めるまでは、あとから追加できます。', ko: '비워 두어도 등록할 수 있습니다. 담당자가 확인을 시작하기 전까지는 나중에 추가할 수 있습니다.' },
+    draftNote: { ja: '入力した内容は、この端末に自動で保存されます（写真を除く）。7日間、またはログアウトするまで残ります。', ko: '입력한 내용은 이 기기에 자동으로 저장됩니다（사진 제외）. 7일 동안 또는 로그아웃할 때까지 남습니다.' },
+    draftBack: { ja: '前回の続きから表示しています。', ko: '지난번에 입력하던 내용을 불러왔습니다.' },
+    draftResume: { ja: '前回の続きから入力する', ko: '이어서 입력하기' },
+    fieldMissing: { ja: '入力してください', ko: '입력해 주세요' },
+    fieldBad: { ja: '入力内容をご確認ください', ko: '입력 내용을 확인해 주세요' },
+    moreLater: { ja: 'くわしいプロフィールを追加すると、ご希望に合う方をご紹介しやすくなります。', ko: '자세한 프로필을 추가하시면 희망에 맞는 분을 소개해 드리기 쉬워집니다.' },
+    addMore: { ja: 'プロフィールを追加する', ko: '프로필 추가하기' },
     orEmail: { ja: 'または メールアドレスで', ko: '또는 이메일 주소로' },
     emailNote: { ja: 'Yahoo!メール・Outlook・NAVERメールなど、お使いのメールアドレスで登録できます。', ko: '네이버 메일·다음 메일·Yahoo!·Outlook 등 사용 중인 이메일 주소로 가입할 수 있습니다.' },
     emailLogin: { ja: 'メールアドレスでログイン', ko: '이메일로 로그인' },
@@ -33,7 +51,7 @@
     femaleReg: { ja: '女性会員として登録', ko: '여성 회원으로 등록' },
     maleReg: { ja: '男性会員として登録', ko: '남성 회원으로 등록' },
     formTitle: { ja: 'プロフィール登録', ko: '프로필 등록' },
-    formIntro: { ja: '「必須」以外の項目は任意です。分かる範囲でご記入ください。', ko: '「필수」 이외의 항목은 선택입니다. 아는 범위에서 입력해 주세요.' },
+    formIntro: { ja: 'まずは必須の6項目だけで登録できます。', ko: '먼저 필수 6개 항목만으로 등록할 수 있습니다.' },
     consent: { ja: '入力した個人情報を、結婚相談サービスの提供（スタッフによる確認・ご連絡・お相手のご紹介）のために利用することに同意します。', ko: '입력한 개인정보를 결혼 상담 서비스 제공（직원의 확인·연락·상대 소개）을 위해 이용하는 데 동의합니다.' },
     privacyTitle: { ja: '個人情報の取扱い', ko: '개인정보 처리' },
     consentMissing: { ja: '個人情報の取扱いへの同意が必要です。', ko: '개인정보 처리에 대한 동의가 필요합니다.' },
@@ -91,6 +109,23 @@
   let user = null, appDoc = null, photo = null;
   let inquiries = [], intros = [], unsub = [], formOpen = false;
   const cards = {};
+  // Form being filled in right now (kept when the language is switched).
+  let live = null;
+  // Text typed into a new registration is kept on this device until it is sent, the member logs out, or 7 days pass.
+  const draftKey = () => 'kiokuyeon-draft-' + user.uid;
+  const DRAFT_DAYS = 7;
+  function readDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(draftKey()) || 'null');
+      if (d && ['female', 'male'].includes(d.gender) && d.values && Date.now() - d.at < DRAFT_DAYS * 86400e3) return d;
+      if (d) localStorage.removeItem(draftKey());
+    } catch (e) { /* storage unavailable */ }
+    return null;
+  }
+  function saveDraft(gender, values) { try { localStorage.setItem(draftKey(), JSON.stringify({ gender, values, at: Date.now() })); } catch (e) { /* ignore */ } }
+  function clearDraft() { try { localStorage.removeItem(draftKey()); } catch (e) { /* ignore */ } }
+  // Google refuses to sign in inside the built-in browsers of SNS apps.
+  const inApp = /\bLine\/|Instagram|FBAN|FBAV|Barcelona|musical_ly|BytedanceWebview|TikTok|; wv\)/i.test(navigator.userAgent);
   const side = (x) => (x.uidA === user.uid ? 'A' : 'B');
   const tab = () => (['#ask', '#intros'].includes(location.hash) ? location.hash.slice(1) : 'mine');
   const unreadReplies = () => inquiries.filter((x) => x.reply && !x.memberSeen).length;
@@ -100,8 +135,8 @@
     return el('header', { class: 'top' }, el('div', { class: 'top-inner' },
       el('a', { class: 'brand', href: './' }, t('brand'), el('small', {}, t('tagline'))),
       el('span', { class: 'spacer' }),
-      KC.langSwitch(render),
-      user ? el('button', { type: 'button', class: 'secondary', onclick: () => KC.auth.signOut() }, t('logout')) : null));
+      KC.langSwitch(() => (live ? form(live.gender, live.snapshot()) : render())),
+      user ? el('button', { type: 'button', class: 'secondary', onclick: () => { clearDraft(); KC.auth.signOut(); } }, t('logout')) : null));
   }
   function page(...children) {
     app.replaceChildren(header(), el('main', { class: 'narrow' }, ...children),
@@ -119,6 +154,7 @@
 
   function render() {
     formOpen = false;
+    live = null;
     KC.titleCount(0);
     if (!KC.configured) return page(el('p', { class: 'alert' }, t('notConfigured')));
     if (!user) return loginView();
@@ -181,6 +217,7 @@
 
   function askForm(kind, introId) {
     formOpen = true;
+    live = null;
     const kindSel = el('select', { id: 'q-kind' }, KF.INQUIRY_KINDS.map((k) => el('option', { value: k.code, selected: k.code === kind }, k[KC.lang])));
     const subject = el('input', { id: 'q-subject', maxlength: 200, value: introId ? t('reportAbout') : '' });
     const body = el('textarea', { id: 'q-body', rows: 6, maxlength: 2000 });
@@ -265,11 +302,11 @@
   }
 
   // Sign-in screen: Google, Microsoft (when set up) or any e-mail address with a password.
-  let loginMode = 'login';
+  let loginMode = new URLSearchParams(location.search).has('new') ? 'signup' : 'login';
   function loginView() {
     const busy = (btn, fn) => async () => { btn.disabled = true; try { await fn(); } catch (e) { KC.authFail(e); } btn.disabled = false; };
-    const google = el('button', { type: 'button', class: 'wide' }, t('login'));
-    google.addEventListener('click', busy(google, () => KC.signIn('google')));
+    const google = inApp ? null : el('button', { type: 'button', class: 'wide' }, t('login'));
+    if (google) google.addEventListener('click', busy(google, () => KC.signIn('google')));
     const ms = KC.authOptions.microsoft ? el('button', { type: 'button', class: 'wide secondary' }, t('loginMicrosoft')) : null;
     if (ms) ms.addEventListener('click', busy(ms, () => KC.signIn('microsoft')));
 
@@ -303,9 +340,12 @@
 
     page(el('section', { class: 'card hero' },
       el('h1', {}, t('heroTitle')), el('p', {}, t('heroText')),
+      el('ul', { class: 'points' }, el('li', {}, t('pt1')), el('li', {}, t('pt2')), el('li', {}, t('pt3'))),
       el('div', { class: 'login-box' },
-        google, ms,
-        el('div', { class: 'or' }, el('span', {}, t('orEmail'))),
+        inApp ? el('div', { class: 'notice small' }, t('inApp'),
+          /\bLine\//.test(navigator.userAgent) ? el('div', {}, el('a', { href: location.pathname + '?new=1&openExternalBrowser=1' }, t('openBrowser'))) : null) : null,
+        google, inApp ? null : ms,
+        inApp ? null : el('div', { class: 'or' }, el('span', {}, t('orEmail'))),
         el('p', { class: 'muted small' }, t('emailNote')),
         el('h2', {}, signup ? t('emailSignUp') : t('emailLogin')),
         f,
@@ -340,9 +380,11 @@
   }
 
   function chooseGender() {
+    const d = readDraft();
     page(el('section', { class: 'card' },
       el('h1', {}, t('chooseGender')),
       el('p', { class: 'muted' }, t('signedInAs'), user.email || ''),
+      d ? el('p', {}, el('button', { type: 'button', class: 'wide', onclick: () => form(d.gender) }, t('draftResume'), '（', t(d.gender), '）')) : null,
       el('div', { class: 'choice' },
         el('button', { type: 'button', onclick: () => form('female') }, t('femaleReg')),
         el('button', { type: 'button', class: 'secondary', onclick: () => form('male') }, t('maleReg')))));
@@ -356,6 +398,8 @@
       const v = KC.display(f, g, (appDoc.profile || {})[f.k]);
       if (v) dl.append(el('dt', {}, KF.label(f, g, KC.lang)), el('dd', {}, v));
     }));
+    const optional = KF.SECTIONS.flatMap((x) => KF.forGender(x.fields, g)).filter((x) => !x.req);
+    const sparse = appDoc.status === 'submitted' && optional.filter((x) => (appDoc.profile || {})[x.k] != null).length < optional.length / 2;
     page(tabs(),
       el('section', { class: 'card' },
         el('h1', {}, t('myStatus')),
@@ -363,20 +407,27 @@
           el('span', { class: 'muted' }, t('submittedAt'), ' ', KC.fmtTime(appDoc.updatedAt))),
         appDoc.status === 'returned' && appDoc.reviewNote ? el('div', { class: 'alert' }, el('b', {}, t('staffNote')), el('br'), appDoc.reviewNote) : null,
         ['submitted', 'reviewing'].includes(appDoc.status) ? el('p', { class: 'notice' }, t('thanks')) : null,
-        editable ? el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => form(appDoc.gender) }, t('editMine')))
+        sparse ? el('p', {}, t('moreLater')) : null,
+        editable ? el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => form(appDoc.gender) }, t(sparse ? 'addMore' : 'editMine')))
           : el('p', { class: 'muted' }, t('lockedNote'))),
       el('section', { class: 'card' },
         el('div', { class: 'photo' }, photo ? el('img', { src: photo, alt: t('photo') }) : el('div', { class: 'ph' }, t('photo'))),
         el('div', { style: 'margin-top:16px' }, dl)));
   }
 
-  function form(gender) {
+  // keep: what was typed before a language switch { values, photo, photoChanged, consent, open }.
+  function form(gender, keep) {
     formOpen = true;
     const g = gender === 'male' ? 'm' : 'f';
-    const profile = Object.assign({ email: user.email || '' }, appDoc ? appDoc.profile : {});
-    let newPhoto = photo, photoChanged = false;
+    let draft = keep || appDoc ? null : readDraft();
+    if (draft && draft.gender !== gender) draft = null;
+    const profile = keep ? keep.values : Object.assign({ email: user.email || '' }, appDoc ? appDoc.profile : {}, draft ? draft.values : {});
+    let newPhoto = keep ? keep.photo : photo, photoChanged = keep ? keep.photoChanged : false;
+    const all = KF.SECTIONS.flatMap((s) => KF.forGender(s.fields, g));
     const f = el('form', { class: 'card', novalidate: true });
-    f.append(el('h1', {}, t('formTitle'), ' — ', t(gender)), el('p', { class: 'muted' }, t('formIntro')));
+    f.append(el('h1', {}, t('formTitle'), ' — ', t(gender)));
+    if (!appDoc) f.append(el('p', { class: 'muted' }, t('formIntro')));
+    if (draft) f.append(el('p', { class: 'notice' }, t('draftBack')));
 
     const img = el('div', { class: 'photo' });
     const fileInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', id: 'photo-file', class: 'sr' , style: 'max-width:260px' });
@@ -390,36 +441,72 @@
       catch (e) { KC.toast(t('photoBad'), true); fileInput.value = ''; }
     });
     drawPhoto();
-    f.append(el('h2', {}, t('photo')), img);
 
+    const AUTOFILL = { name: 'name', birth: 'bday', email: 'email', phone: 'tel' };
+    function field(fd) {
+      const n = KC.fieldInput(fd, g, profile[fd.k]);
+      if (AUTOFILL[fd.k]) n.querySelector('input').setAttribute('autocomplete', AUTOFILL[fd.k]);
+      return n;
+    }
+    const need = el('div', { class: 'form-grid' });
+    all.filter((fd) => fd.req).forEach((fd) => {
+      need.append(field(fd));
+      if (fd.k === 'birth') {
+        const ageBox = el('input', { id: 'age-auto', readonly: true, tabindex: -1, value: KC.ageFrom(profile.birth) ?? '' });
+        need.append(el('label', { class: 'field', for: 'age-auto' }, el('span', {}, t('ageAuto')), ageBox));
+      }
+    });
+    f.append(el('h2', {}, t('secNeed')), need, el('h2', {}, t('secMore')), el('p', { class: 'muted small' }, t('secMoreNote')));
+    // Optional sections stay folded; all open when staff asked for corrections.
+    const openAll = !!(appDoc && appDoc.status === 'returned');
+    const fold = (id, title, body) => el('details', { class: 'fold', 'data-sec': id, open: keep ? keep.open.includes(id) : openAll }, el('summary', {}, title), body);
     KF.SECTIONS.forEach((s) => {
-      const grid = el('div', { class: 'form-grid' });
-      KF.forGender(s.fields, g).forEach((fd) => {
-        grid.append(KC.fieldInput(fd, g, profile[fd.k]));
-        if (fd.k === 'birth') {
-          const ageBox = el('input', { id: 'age-auto', readonly: true, value: KC.ageFrom(profile.birth) ?? '' });
-          grid.append(el('label', { class: 'field', for: 'age-auto' }, el('span', {}, t('ageAuto')), ageBox));
-        }
-      });
-      f.append(el('h2', {}, s[KC.lang]), grid);
+      const rest = KF.forGender(s.fields, g).filter((fd) => !fd.req);
+      if (rest.length) f.append(fold(s.id, s[KC.lang], el('div', { class: 'form-grid' }, rest.map(field))));
     });
-    f.addEventListener('input', (e) => {
-      if (e.target.name === 'birth') f.querySelector('#age-auto').value = KC.ageFrom(e.target.value) ?? '';
-    });
+    f.append(fold('photo', t('photo'), img));
 
-    const consent = el('input', { type: 'checkbox', id: 'consent', checked: !!(appDoc && appDoc.consent) });
+    live = { gender, snapshot: () => ({ values: KC.readFields(f, all), photo: newPhoto, photoChanged, consent: consent.checked,
+      open: [...f.querySelectorAll('details.fold[open]')].map((d) => d.dataset.sec) }) };
+    function mark(n, text) {
+      const box = n.closest('label');
+      let m = box.querySelector('.err');
+      n.setAttribute('aria-invalid', String(!!text));
+      if (!text) { if (m) m.remove(); return; }
+      if (!m) { m = el('small', { class: 'err' }); box.append(m); }
+      m.textContent = text;
+    }
+    ['input', 'change'].forEach((type) => f.addEventListener(type, (e) => {
+      if (e.target.name === 'birth') f.querySelector('#age-auto').value = KC.ageFrom(e.target.value) ?? '';
+      if (e.target.name || e.target === consent) mark(e.target, '');
+      if (e.target.name && !appDoc) saveDraft(gender, KC.readFields(f, all));
+    }));
+
+    const consent = el('input', { type: 'checkbox', id: 'consent', checked: keep ? keep.consent : !!(appDoc && appDoc.consent) });
     f.append(el('h2', {}, t('privacyTitle')), el('label', { class: 'check', for: 'consent' }, consent, el('span', {}, t('consent'))));
     const submitBtn = el('button', { type: 'submit' }, appDoc ? t('resubmit') : t('submit'));
+    if (!appDoc) f.append(el('p', { class: 'muted small' }, t('draftNote')));
     f.append(el('div', { class: 'actions' }, submitBtn,
       el('button', { type: 'button', class: 'secondary', onclick: render }, t('cancel'))));
 
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fields = KF.SECTIONS.flatMap((s) => KF.forGender(s.fields, g));
-      const values = KC.readFields(f, fields);
-      const miss = KC.missing(values, fields, g);
-      if (miss.length) return KC.toast(t('requiredMissing') + miss.join('、'), true);
-      if (!consent.checked) return KC.toast(t('consentMissing'), true);
+      const values = KC.readFields(f, all);
+      // Point at each field that needs attention and go to the first one.
+      const bad = [];
+      all.forEach((fd) => {
+        const n = f.querySelector('[name="' + fd.k + '"]');
+        if (!n) return;
+        const text = fd.req && values[fd.k] == null ? t('fieldMissing') : !n.checkValidity() ? t('fieldBad') : '';
+        mark(n, text);
+        if (text) bad.push(n);
+      });
+      if (!consent.checked) { mark(consent, t('consentMissing')); bad.push(consent); }
+      if (bad.length) {
+        bad.forEach((n) => { const d = n.closest('details'); if (d) d.open = true; });
+        bad[0].focus();
+        return;
+      }
       submitBtn.disabled = true;
       try {
         const photoRef = KC.db.collection('photos').doc(user.uid);
@@ -432,6 +519,7 @@
         if (appDoc) await ref.update(body);
         else await ref.set(Object.assign({ gender, createdAt: KC.ts() }, body));
         const first = !appDoc;
+        clearDraft();
         await load();
         KC.toast(t('saved'));
         if (location.hash !== '#mine') history.replaceState(null, '', '#mine');
@@ -444,6 +532,17 @@
     window.scrollTo(0, 0);
   }
 
+  // Back from the confirmation mail: go on without pressing the button.
+  window.addEventListener('focus', async () => {
+    if (!user || !KC.needsVerification(user)) return;
+    try {
+      await user.reload();
+      if (KC.needsVerification(KC.auth.currentUser)) return;
+      user = KC.auth.currentUser;
+      await user.getIdToken(true);
+      await load(); render(); listen();
+    } catch (e) { console.warn(e); }
+  });
   window.addEventListener('hashchange', () => { if (user && appDoc) render(); });
   render();
   if (KC.auth) {

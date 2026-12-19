@@ -164,7 +164,77 @@ def banner_rail(lang: str) -> str:
     return f'<aside class="banner-rail" aria-label="{BANNER_LABEL[lang]}">{links}</aside>'
 
 
+# Japanese top page (landing page order, 2026-12-19). Every claim here was confirmed by the owner:
+# documents are collected from every Korean man; a professional interpreter joins the first online meeting free;
+# 13 years is the owner's own statement — keep proof on file.
+JA_LP = {
+    'h': 'もう、アプリの不安に<br>悩まない。',
+    'sub': '独身・在職・所得の証明書を、全員分確認。<br>身元の確かな韓国人男性と出会う、日韓専門の結婚相談です。',
+    'badges': ['韓国人男性は全員、独身・在職・所得の証明書を提出', '初回オンラインお見合いは、プロの通訳が無料で同席', '国際結婚のサポート実績13年'],
+    'line': 'LINEで無料相談する',
+    'form': 'フォームで相談する',
+    'assure': '話を聞くだけでも大丈夫です。無理な勧誘はいたしません。',
+    'worry_h': 'こんな不安、ありませんか？',
+    'worry': ['マッチングアプリだと、既婚者やロマンス詐欺が心配', '韓国人男性と出会いたいけれど、韓国語が話せない', '結婚したら、必ず韓国へ移住しないといけないの？', '結婚を真剣に考えている人と出会いたい'],
+    'worry_end': 'ひとつずつ、Kiokuyeonのスタッフと一緒に確かめていきましょう。',
+    'why_h': '選ばれる4つの理由',
+    'why': [('書類で確認した方だけをご紹介', '自己申告ではなく、独身・在職・所得の証明書を全員に提出していただきます。犯罪経歴証明書と健康診断書も確認してから、ご紹介します。'),
+            ('韓国語が話せなくても大丈夫', '初回のオンラインお見合いには、プロの通訳が無料で同席します。交際中も、届いたメッセージの意味や返し方をご相談いただけます。'),
+            ('暮らす国は、ふたりで決める', '「結婚後も日本で暮らしたい」というご希望も、最初にお聞かせください。住む場所についての考えを踏まえて、お相手をご紹介します。'),
+            ('国際結婚のサポート実績13年', '出会いから交際中のご相談、両国への婚姻届や配偶者ビザ（F-6）の準備まで。必要に応じて、専門家へのご相談もご案内します。')],
+    'cmp_h': 'マッチングアプリとの違い',
+    'cmp_head': ('', 'マッチングアプリ', 'Kiokuyeon'),
+    'cmp': [('身元の確認', '年齢確認が中心。独身証明は任意のことが多い', '<b>独身・在職・所得の証明書が必須</b>'),
+            ('出会いの目的', '友達探しから結婚まで、さまざま', '<b>結婚を考えて登録した方</b>'),
+            ('言葉のサポート', '翻訳アプリなどを使って自分で', '<b>初回はプロの通訳が無料で同席</b>'),
+            ('手続き・ビザ', '自分で調べて進める', '<b>準備のご案内と専門家のご紹介</b>')],
+    'cmp_note': 'マッチングアプリの内容は一般的な例です。サービスによって異なります。',
+    'final_h': '言葉や距離を越えて、<br>あなたを大切にしてくれる人と。',
+}
+
+
+def ja_buttons(t: dict) -> str:
+    k = JA_LP
+    return (f'<div class="btns"><a class="btn line big" data-setting="lineUrl" hidden target="_blank" rel="noopener">{k["line"]}</a>'
+            f'<a class="btn" href="/ja/contact.html#form">{k["form"]}</a></div><p class="assure">{k["assure"]}</p>')
+
+
+def page_index_ja(t: dict) -> str:
+    k = JA_LP
+    hero = (f'<section class="hero lp"><div class="hero-img"><img src="/site/img/hero.webp" alt="{e(t["hero_alt"])}" fetchpriority="high"></div>'
+            f'<div class="hero-text wrap"><p class="eyebrow">{t["brand_line"]}</p><h1>{k["h"]}</h1><p class="sub">{k["sub"]}</p>'
+            f'<ul class="badges">{"".join(f"<li>{b}</li>" for b in k["badges"])}</ul>'
+            f'<p class="women-free"><strong>{t["women_free"]}</strong><span>{t["women_free_sub"]}</span></p>{ja_buttons(t)}'
+            f'<p class="img-note">{t["img_note"]}</p></div></section>')
+    worry = section('worry', k['worry_h'], f'<ul class="worries">{"".join(f"<li>{w}</li>" for w in k["worry"])}</ul><p class="worry-end">{k["worry_end"]}</p>')
+    why = section('why', k['why_h'], '<ol class="reasons">' + ''.join(
+        f'<li><h3>{h}</h3><p>{b}</p></li>' for h, b in k['why']) + '</ol>' + ja_buttons(t))
+    cmp_ = section('compare', k['cmp_h'], '<table class="cmp"><thead><tr>' + ''.join(f'<th scope="col">{h}</th>' for h in k['cmp_head'])
+                   + '</tr></thead><tbody>' + ''.join(f'<tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in k['cmp'])
+                   + f'</tbody></table><p class="note center">{k["cmp_note"]}</p>')
+    flow = section('flow', t['flow_h'], steps(t) + f'<a class="more" href="/ja/flow.html">{t["more_flow"]}</a>', t['flow_sub'])
+    trust = section('trust', t['trust_h'], cards([
+        (t['trust1_h'], t['trust1_b']), (t['trust2_h'], t['trust2_b']), (t['trust4_h'], t['trust4_b'])])
+        + f'<div class="cert-head"><p class="cert-badge">KOREA CERTIFIED</p><h3>{t["docs_h"]}</h3></div>' + docs_gallery(t), t['trust_sub'])
+    base = section('base', t['base_h'],
+                   f'<div class="split">{photo("office-main.webp", t["office_alt"], t, note=t["office_cap"])}<div><div class="card"><h3>{t["hq_h"]}</h3><p>{t["hq_b"]}</p></div>{japan_block(t)}</div></div>')
+    # The video section stays out of sight until at least one approved video is set (site.js).
+    videos = section('videos hide-empty', t['videos_h'], video_block(t, 4), t['videos_sub']).replace('<section ', '<section hidden ', 1)
+    faq = section('faqs', t['faq_h'], faq_items(t, [1, 13, 5, 3, 4, 14]) + f'<a class="more" href="/ja/faq.html">{t["more_faq"]}</a>'
+                  f'<a class="more tight" href="/ja/column.html">{t["more_column"]}</a>')
+    cta = section('cta final', k['final_h'], f'<p>{t["cta_b"]}</p>' + ja_buttons(t) + join_link(t))
+    co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
+                 f'<a class="more" href="/ja/company.html">{t["more_company"]}</a>')
+    return hero + worry + why + cmp_ + flow + trust + banner_rail('ja') + base + videos + faq + cta + co
+
+
+def join_link(t: dict) -> str:
+    return f'<p class="join-link">{t["join_note"]}<br><a href="/join/?new=1">{t["btn_join"]}</a></p>'
+
+
 def page_index(t: dict, lang: str) -> str:
+    if lang == 'ja':
+        return page_index_ja(t)
     hero = (f'<section class="hero"><div class="hero-img"><img src="/site/img/hero.webp" alt="{e(t["hero_alt"])}" fetchpriority="high"></div>'
             f'<div class="hero-text wrap"><p class="eyebrow">{t["brand_line"]}</p><h1>{t["hero_h"]}</h1><p class="sub">{t["hero_sub"]}</p>'
             f'<p class="women-free"><strong>{t["women_free"]}</strong><span>{t["women_free_sub"]}</span></p>'
@@ -231,7 +301,7 @@ def page_column(t: dict, lang: str) -> str:
 
 
 def page_faq(t: dict, lang: str) -> str:
-    return section('faqs', t['faq_h'], faq_items(t, list(range(1, 13))))
+    return section('faqs', t['faq_h'], faq_items(t, list(range(1, 15))))
 
 
 def page_company(t: dict, lang: str) -> str:
@@ -248,24 +318,27 @@ def page_contact(t: dict, lang: str) -> str:
     methods = ([('line', 'm_line')] if lang == 'ja' else [('kakao', 'm_kakao')] if lang == 'ko' else []) + methods
     form = (f'<form class="consult card" id="form" novalidate data-lang="{lang}">'
             f'<label><span>{t["f_nick"]}<em>{t["req"]}</em></span><input name="nickname" maxlength="40" required autocomplete="nickname"></label>'
-            f'<label><span>{t["f_region"]}<em>{t["req"]}</em></span><input name="region" maxlength="60" required placeholder="{e(t["f_region_ph"])}"></label>'
+            f'<label><span>{t["f_region"]}<em class="opt">{t["opt"]}</em></span><input name="region" maxlength="60" placeholder="{e(t["f_region_ph"])}"></label>'
             f'<label><span>{t["f_age"]}<em>{t["req"]}</em></span><select name="age" required><option value=""></option>'
             + opt('age', [('20s', 'age20'), ('30s', 'age30'), ('40s', 'age40'), ('50s', 'age50'), ('60s+', 'age60')]) + '</select></label>'
             + (f'<fieldset class="countries wide"><legend>{KO_COUNTRY["f_label"]}<em>{t["req"]}</em></legend>'
                + ''.join(f'<label class="check"><input type="checkbox" name="country" value="{v}"> <span>{n}</span></label>' for v, n in COUNTRIES)
                + '</fieldset>' if lang == 'ko' else '')
             + f'<label><span>{t["f_method"]}<em>{t["req"]}</em></span><select name="method" required><option value=""></option>' + opt('m', methods) + '</select></label>'
-            f'<label><span>{t["f_contact"]}<em>{t["req"]}</em></span><input name="contact" maxlength="120" required placeholder="{e(t["f_contact_ph"])}"></label>'
-            f'<label class="wide"><span>{t["f_body"]}<em>{t["req"]}</em></span><textarea name="body" rows="6" maxlength="2000" required placeholder="{e(t["f_body_ph"])}"></textarea></label>'
+            f'<label><span>{t["f_contact"]}<em>{t["req"]}</em></span><input name="contact" maxlength="120" required placeholder="{e(t["f_contact_ph"])}"'
+            f' data-ph-line="{e(t["ph_line"])}" data-ph-kakao="{e(t["ph_kakao"])}" data-ph-email="{e(t["ph_email"])}" data-ph-phone="{e(t["ph_phone"])}">'
+            + (f'<small class="hint" data-hint-line hidden>{t["f_line_hint"]}</small>' if t['f_line_hint'] else '') + '</label>'
+            f'<label class="wide"><span>{t["f_body"]}<em class="opt">{t["opt"]}</em></span><textarea name="body" rows="4" maxlength="2000" placeholder="{e(t["f_body_ph"])}"></textarea></label>'
             f'<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>'
             f'<label class="check wide"><input type="checkbox" name="consent" required> <span>{t["f_consent"]} <a href="/{lang}/privacy.html" target="_blank">{t["privacy_link"]}</a></span></label>'
             f'<p class="note wide">{t["f_note"]}</p>'
             f'<div class="wide"><button class="btn primary" type="submit">{t["f_submit"]}</button></div>'
             f'<p class="result wide" role="status" hidden></p></form>')
     msgs = (f'<div hidden data-msg-sent="{e(t["f_sent"])}" data-msg-missing="{e(t["f_missing"])}" '
+            f'data-msg-err="{e(t["f_err"])}" data-msg-err-sel="{e(t["f_err_sel"])}" data-msg-err-consent="{e(t["f_err_consent"])}" '
             f'data-msg-wait="{e(t["f_wait"])}" data-msg-error="{e(t["f_error"])}"></div>')
     return section('contact', t['contact_h'], f'<p>{t["contact_b"]}</p>' + contact_buttons(t, lang).replace(
-        f'<a class="btn" href="/{lang}/contact.html#form">{t["btn_form"]}</a>', '') + form + msgs, t['contact_sub'])
+        f'<a class="btn" href="/{lang}/contact.html#form">{t["btn_form"]}</a>', '') + form + msgs + join_link(t), t['contact_sub'])
 
 
 def page_privacy(t: dict, lang: str) -> str:
