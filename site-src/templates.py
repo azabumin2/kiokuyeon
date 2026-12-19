@@ -4,6 +4,8 @@ Elements with data-setting="..." are filled or hidden by site/site.js from Fires
 """
 from html import escape
 
+import emphasis
+
 # Facts from the registration documents (same in every language).
 FACTS = {
     'company': '미래결혼정보 서울',
@@ -168,28 +170,28 @@ def banner_rail(lang: str) -> str:
 # documents are collected from every Korean man; a professional interpreter joins the first online meeting free;
 # 13 years is the owner's own statement — keep proof on file.
 JA_LP = {
-    'h': 'もう、アプリの不安に<br>悩まない。',
-    'sub': '独身・在職・所得の証明書を、全員分確認。<br>身元の確かな韓国人男性と出会う、日韓専門の結婚相談です。',
+    'h': 'もう、<span class="hl">アプリの不安</span>に<br>悩まない。',
+    'sub': '<strong>独身・在職・所得の証明書を、全員分確認。</strong><br>身元の確かな韓国人男性と出会う、日韓専門の結婚相談です。',
     'badges': ['韓国人男性は全員、独身・在職・所得の証明書を提出', '初回オンラインお見合いは、プロの通訳が無料で同席', '国際結婚のサポート実績13年'],
     'line': 'LINEで無料相談する',
     'form': 'フォームで相談する',
     'assure': '話を聞くだけでも大丈夫です。無理な勧誘はいたしません。',
-    'worry_h': 'こんな不安、ありませんか？',
-    'worry': ['マッチングアプリだと、既婚者やロマンス詐欺が心配', '韓国人男性と出会いたいけれど、韓国語が話せない', '結婚したら、必ず韓国へ移住しないといけないの？', '結婚を真剣に考えている人と出会いたい'],
+    'worry_h': '<span class="hl">こんな不安</span>、ありませんか？',
+    'worry': ['マッチングアプリだと、<b>既婚者やロマンス詐欺</b>が心配', '韓国人男性と出会いたいけれど、<b>韓国語が話せない</b>', '結婚したら、<b>必ず韓国へ移住</b>しないといけないの？', '<b>結婚を真剣に考えている人</b>と出会いたい'],
     'worry_end': 'ひとつずつ、Kiokuyeonのスタッフと一緒に確かめていきましょう。',
-    'why_h': '選ばれる4つの理由',
-    'why': [('書類で確認した方だけをご紹介', '自己申告ではなく、独身・在職・所得の証明書を全員に提出していただきます。犯罪経歴証明書と健康診断書も確認してから、ご紹介します。'),
-            ('韓国語が話せなくても大丈夫', '初回のオンラインお見合いには、プロの通訳が無料で同席します。交際中も、届いたメッセージの意味や返し方をご相談いただけます。'),
-            ('暮らす国は、ふたりで決める', '「結婚後も日本で暮らしたい」というご希望も、最初にお聞かせください。住む場所についての考えを踏まえて、お相手をご紹介します。'),
-            ('国際結婚のサポート実績13年', '出会いから交際中のご相談、両国への婚姻届や配偶者ビザ（F-6）の準備まで。必要に応じて、専門家へのご相談もご案内します。')],
-    'cmp_h': 'マッチングアプリとの違い',
+    'why_h': '選ばれる<span class="hl">4つの理由</span>',
+    'why': [('書類で確認した方だけをご紹介', '自己申告ではなく、<strong>独身・在職・所得の証明書を全員に提出</strong>していただきます。犯罪経歴証明書と健康診断書も確認してから、ご紹介します。'),
+            ('韓国語が話せなくても大丈夫', '初回のオンラインお見合いには、<strong>プロの通訳が無料で同席</strong>します。交際中も、届いたメッセージの意味や返し方をご相談いただけます。'),
+            ('暮らす国は、ふたりで決める', '<strong>「結婚後も日本で暮らしたい」</strong>というご希望も、最初にお聞かせください。住む場所についての考えを踏まえて、お相手をご紹介します。'),
+            ('国際結婚のサポート実績13年', '出会いから交際中のご相談、<strong>両国への婚姻届や配偶者ビザ（F-6）の準備</strong>まで。必要に応じて、専門家へのご相談もご案内します。')],
+    'cmp_h': 'マッチングアプリとの<span class="hl">違い</span>',
     'cmp_head': ('', 'マッチングアプリ', 'Kiokuyeon'),
     'cmp': [('身元の確認', '年齢確認が中心。独身証明は任意のことが多い', '<b>独身・在職・所得の証明書が必須</b>'),
             ('出会いの目的', '友達探しから結婚まで、さまざま', '<b>結婚を考えて登録した方</b>'),
             ('言葉のサポート', '翻訳アプリなどを使って自分で', '<b>初回はプロの通訳が無料で同席</b>'),
             ('手続き・ビザ', '自分で調べて進める', '<b>準備のご案内と専門家のご紹介</b>')],
     'cmp_note': 'マッチングアプリの内容は一般的な例です。サービスによって異なります。',
-    'final_h': '言葉や距離を越えて、<br>あなたを大切にしてくれる人と。',
+    'final_h': '言葉や距離を越えて、<br><span class="hl">あなたを大切にしてくれる人</span>と。',
 }
 
 
@@ -225,7 +227,14 @@ def page_index_ja(t: dict) -> str:
     cta = section('cta final', k['final_h'], f'<p>{t["cta_b"]}</p>' + ja_buttons(t) + join_link(t))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/ja/company.html">{t["more_company"]}</a>')
-    return hero + worry + why + cmp_ + flow + trust + banner_rail('ja') + base + videos + faq + cta + co
+    return hero + facts3('ja') + worry + why + cmp_ + flow + trust + banner_rail('ja') + base + videos + faq + cta + co
+
+
+def facts3(lang: str) -> str:
+    """Three large facts right under the hero (numbers and words from emphasis.FACTS3)."""
+    return '<div class="facts"><ul class="wrap">' + ''.join(
+        f'<li><p class="big">{n}<small>{u}</small></p><p class="what">{w}</p><p class="more-info">{m}</p></li>'
+        for n, u, w, m in emphasis.FACTS3[lang]) + '</ul></div>'
 
 
 def join_link(t: dict) -> str:
@@ -262,7 +271,7 @@ def page_index(t: dict, lang: str) -> str:
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/{lang}/company.html">{t["more_company"]}</a>')
     rail = banner_rail(lang)
-    return hero + rail + country_section(lang) + videos + trust + support + flow + base + faq + cta + co
+    return hero + facts3(lang) + rail + country_section(lang) + videos + trust + support + flow + base + faq + cta + co
 
 
 def page_about(t: dict, lang: str) -> str:

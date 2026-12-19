@@ -13,16 +13,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import emphasis  # noqa: E402
 import templates  # noqa: E402
 
 LANGS = ['ja', 'ko', 'en']
 PAGES = list(templates.PAGES)
 NAV = ['about', 'service', 'flow', 'stories', 'column', 'faq', 'company']
-VERSION = '20261219b'
+VERSION = '20261219c'
 SITE = 'https://kiokuyeon.com'
 FONTS = {
-    'ja': 'family=Noto+Serif+JP:wght@500;600;700;800',
-    'ko': 'family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;600;700;800',
+    'ja': 'family=Noto+Sans+JP:wght@500;700;800;900&family=Noto+Serif+JP:wght@700;800;900',
+    'ko': 'family=Noto+Sans+KR:wght@500;700;800;900&family=Noto+Serif+KR:wght@700;800;900',
     'en': 'family=Inter:wght@400;500;600;700;800&family=Noto+Serif+JP:wght@500;600;700;800',
 }
 LANG_NAMES = [('ko', '한국어'), ('ja', '日本語'), ('en', 'English')]
@@ -156,7 +157,7 @@ def footer(t: dict, lang: str) -> str:
 
 
 def render(lang: str, page: str, t: dict) -> str:
-    body = templates.PAGES[page](t, lang)
+    body = templates.PAGES[page](emphasis.apply(t, lang), lang)
     if page != 'index':
         body = f'<div class="page-head"><div class="wrap"><p class="eyebrow">{t["site_name"]}</p><h1>{t["nav_" + page]}</h1></div></div>' + body
     return f'{head(t, lang, page)}\n<body data-lang="{lang}" data-page="{page}">\n{header(t, lang, page)}\n<main>{body}</main>\n{footer(t, lang)}\n</body>\n</html>\n'

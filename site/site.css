@@ -331,3 +331,74 @@ html:lang(ja) h1, html:lang(ja) h2, html:lang(ja) h3 { word-break: auto-phrase; 
 html:lang(ja) .cmp th, html:lang(ja) .cmp td, html:lang(ja) .hero .sub, html:lang(ja) .badges li, html:lang(ja) .lead { word-break: auto-phrase; }
 .sec, .column { scroll-margin-top: 100px; }
 @media (min-width: 900px) and (max-width: 1180px) { .hero.lp h1 { font-size: 2.2rem; } .hero.lp .hero-text { padding-left: 28px; padding-right: 24px; } }
+
+/* ---------- Larger, bolder text with key phrases picked out (2026-12-19) ---------- */
+:root { --accent: #B23F4A; }
+html:lang(ja) { --sans: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, "メイリオ", sans-serif; }
+body { font-size: 17px; font-weight: 500; }
+strong, b { font-weight: 800; color: var(--navy); }
+.hl { color: var(--accent); }
+main p strong { background: linear-gradient(transparent 64%, #f6d5d1 64%); }
+h1, h2 { font-weight: 900; }
+h2 { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.35; }
+.hero.lp h1 { font-weight: 900; }
+.page-head h1 { font-size: clamp(2rem, 5.6vw, 3rem); font-weight: 900; }
+.lead { font-size: 1.12rem; font-weight: 600; color: #4d4844; }
+.eyebrow { font-size: .95rem; font-weight: 700; color: #9c5a51; }
+.card h3, .steps h3, .reasons h3, .column h3, .v-body h3 { font-family: var(--sans); font-size: 1.42rem; font-weight: 800; letter-spacing: 0; line-height: 1.45; }
+.card p, .steps p, .reasons p { font-size: 1.03rem; }
+.reasons li::before { font-family: var(--sans); font-size: 3rem; font-weight: 900; color: var(--accent); }
+.steps .num { width: 46px; height: 46px; font-size: 1.35rem; font-weight: 900; background: var(--accent); }
+.hero .sub { font-size: 1.1rem; }
+.badges li { font-size: 1.02rem; font-weight: 700; }
+.badges li::before { top: 11px; }
+.women-free strong { color: inherit; background: none; font-size: clamp(1.2rem, 4.6vw, 1.5rem); font-weight: 900; }
+.women-free span { font-size: .88rem; font-weight: 600; }
+.worries li { font-size: 1.12rem; padding: 18px 20px; }
+.worries b { color: var(--accent); }
+.worry-end { font-size: 1.15rem; font-weight: 700; color: var(--navy); }
+.cmp { font-size: 1.05rem; }
+.cmp thead th { font-size: 1.12rem; font-weight: 800; }
+.cmp td:last-child b { color: var(--accent); }
+.faq summary { font-size: 1.15rem; font-weight: 800; padding: 17px 20px; }
+.ticks li { font-weight: 700; color: var(--navy); font-size: 1.05rem; }
+.info { font-size: 1.02rem; }
+.info th { font-weight: 800; }
+.btn { font-weight: 800; font-size: 1.05rem; }
+.btn.big { font-size: 1.22rem; font-weight: 900; }
+.btn.small { font-size: .98rem; }
+.sticky-cta a { font-weight: 800; }
+.assure { font-size: .98rem; font-weight: 600; }
+.note, .doc figcaption { font-size: .92rem; }
+.more { font-weight: 800; font-size: 1.08rem; }
+.sec.cta .wrap > p { font-size: 1.1rem; }
+.toc li { font-weight: 700; margin: .35em 0; }
+.consult label, .consult fieldset.countries legend { font-size: 1.06rem; font-weight: 800; }
+.consult .check { font-weight: 600; font-size: 1rem; }
+.consult label em { font-size: .82rem; font-weight: 700; }
+.foot { font-size: .92rem; }
+
+.facts { background: var(--navy); color: #fff; }
+.facts ul { list-style: none; margin: 0 auto; padding-top: 34px; padding-bottom: 34px; display: grid; gap: 12px; }
+.facts li { text-align: center; padding: 18px 10px; border-radius: var(--radius); background: rgba(255, 255, 255, .08); }
+.facts p { margin: 0; }
+.facts .big { font-size: 3.1rem; line-height: 1.15; font-weight: 900; color: #ffd9d3; letter-spacing: 0; }
+.facts .big small { font-size: .5em; margin-left: 2px; }
+.facts .what { font-size: 1.16rem; font-weight: 800; line-height: 1.5; margin-top: 6px; }
+.facts .more-info { font-size: .95rem; opacity: .9; }
+@media (min-width: 760px) { .facts ul { grid-template-columns: repeat(3, 1fr); gap: 18px; padding-top: 44px; padding-bottom: 44px; } .facts li { padding: 26px 14px; } }
+@media (min-width: 900px) {
+  body { font-size: 18px; }
+  .facts .big { font-size: 4rem; }
+  .facts .what { font-size: 1.28rem; }
+  .hero .sub { font-size: 1.22rem; }
+  .worries li { font-size: 1.25rem; }
+  .lead { font-size: 1.22rem; }
+  .card p, .steps p, .reasons p { font-size: 1.08rem; }
+}
+@media (max-width: 560px) { .cmp { font-size: .92rem; } .cmp thead th { font-size: .95rem; } .steps li { padding: 18px 16px; } }
+html:lang(ja) main p, html:lang(ja) .worries li, html:lang(ja) .faq summary, html:lang(ja) .facts p { word-break: auto-phrase; }
+html:lang(ja) main p { word-break: normal; }
+html:lang(ja) .hero .sub, html:lang(ja) .lead, html:lang(ja) .facts p, html:lang(ja) .worry-end, html:lang(ja) .sec.cta .wrap > p { word-break: auto-phrase; }
+.sticky-cta a { white-space: nowrap; font-size: clamp(.8rem, 4vw, 1rem); padding-left: 4px; padding-right: 4px; letter-spacing: 0; }
+@media (max-width: 560px) { .cmp thead th { font-size: .86rem; letter-spacing: -.02em; padding-left: 2px; padding-right: 2px; } html:lang(ja) .cmp td { word-break: normal; } }
