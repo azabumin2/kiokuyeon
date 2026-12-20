@@ -19,7 +19,7 @@ import templates  # noqa: E402
 LANGS = ['ja', 'ko', 'en']
 PAGES = list(templates.PAGES)
 NAV = ['about', 'service', 'flow', 'stories', 'column', 'faq', 'company']
-VERSION = '20261219c'
+VERSION = '20261220a'
 SITE = 'https://kiokuyeon.com'
 FONTS = {
     'ja': 'family=Noto+Sans+JP:wght@500;700;800;900&family=Noto+Serif+JP:wght@700;800;900',

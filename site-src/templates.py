@@ -4,6 +4,7 @@ Elements with data-setting="..." are filled or hidden by site/site.js from Fires
 """
 from html import escape
 
+import costs
 import emphasis
 
 # Facts from the registration documents (same in every language).
@@ -227,7 +228,7 @@ def page_index_ja(t: dict) -> str:
     cta = section('cta final', k['final_h'], f'<p>{t["cta_b"]}</p>' + ja_buttons(t) + join_link(t))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/ja/company.html">{t["more_company"]}</a>')
-    return hero + facts3('ja') + worry + why + cmp_ + flow + trust + banner_rail('ja') + base + videos + faq + cta + co
+    return hero + facts3('ja') + worry + why + cmp_ + flow + costs.short('ja') + trust + banner_rail('ja') + base + videos + faq + cta + co
 
 
 def facts3(lang: str) -> str:
@@ -271,7 +272,7 @@ def page_index(t: dict, lang: str) -> str:
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/{lang}/company.html">{t["more_company"]}</a>')
     rail = banner_rail(lang)
-    return hero + facts3(lang) + rail + country_section(lang) + videos + trust + support + flow + base + faq + cta + co
+    return hero + facts3(lang) + rail + country_section(lang) + videos + trust + support + flow + costs.short(lang) + base + faq + cta + co
 
 
 def page_about(t: dict, lang: str) -> str:
@@ -296,7 +297,7 @@ def page_flow(t: dict, lang: str) -> str:
                f'<tr><th>{t["party_privacy"]}</th><td>{FACTS["company"]}（{t["co_rep"]} {FACTS["rep"]}）</td></tr>'
                f'<tr><th>{t["party_contact"]}</th><td><a href="/{lang}/contact.html">{t["party_contact_v"]}</a></td></tr></table>')
     return (section('flow', t['flow_h'], steps(t), t['flow_sub'])
-            + section('fees', t['fees_sec_h'], fees + f'<h3 class="mt">{t["party_h"]}</h3>' + parties))
+            + costs.full(lang) + section('fees', t['fees_sec_h'], fees + f'<h3 class="mt">{t["party_h"]}</h3>' + parties))
 
 
 def page_stories(t: dict, lang: str) -> str:

@@ -402,3 +402,20 @@ html:lang(ja) main p { word-break: normal; }
 html:lang(ja) .hero .sub, html:lang(ja) .lead, html:lang(ja) .facts p, html:lang(ja) .worry-end, html:lang(ja) .sec.cta .wrap > p { word-break: auto-phrase; }
 .sticky-cta a { white-space: nowrap; font-size: clamp(.8rem, 4vw, 1rem); padding-left: 4px; padding-right: 4px; letter-spacing: 0; }
 @media (max-width: 560px) { .cmp thead th { font-size: .86rem; letter-spacing: -.02em; padding-left: 2px; padding-right: 2px; } html:lang(ja) .cmp td { word-break: normal; } }
+
+/* costs: who pays for what (flow page and top page) */
+.cost-list { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; display: grid; gap: 16px; }
+.cost-list h3 { display: flex; align-items: center; gap: 12px; margin-top: 0; }
+.cost-list .num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 1.05rem; display: grid; place-items: center; }
+.cost-list li, .cost-list .t, .pay dd { min-width: 0; overflow-wrap: anywhere; }
+.cost-list h4 { margin: 20px 0 0; font-size: 1.12rem; color: var(--navy); border-left: 5px solid var(--rose); padding-left: 10px; }
+.pay { margin: 10px 0 12px; }
+.pay > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+.pay dt { font-weight: 700; font-size: .95rem; text-align: center; border-radius: 99px; padding: 4px 8px; background: #eceae6; color: var(--ink); }
+.pay dt.co { background: var(--navy); color: #fff; }
+.pay dt.me { background: #f7e3e1; color: #8f2f39; }
+.pay dd { margin: 0; padding-top: 2px; line-height: 1.8; }
+.costs .big { font-size: 1.5rem; font-weight: 800; color: var(--accent); margin: 0 0 4px; line-height: 1.4; }
+html:lang(ja) .pay dd { word-break: auto-phrase; }
+html:lang(ko) .pay dd, html:lang(ko) .costs { word-break: keep-all; }
+@media (max-width: 600px) { .pay > div { grid-template-columns: 1fr; gap: 6px; } .pay dt { justify-self: start; padding: 3px 14px; } }
