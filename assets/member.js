@@ -14,8 +14,11 @@
     login: { ja: 'Googleで登録・ログイン', ko: 'Google로 가입·로그인' },
     inApp: { ja: 'アプリ内のブラウザでは、Googleでのログインができません。下のメールアドレスで登録するか、SafariやChromeで開いてください。', ko: '앱 안의 브라우저에서는 Google 로그인을 할 수 없습니다. 아래 이메일로 가입하시거나 Safari·Chrome으로 열어 주세요.' },
     openBrowser: { ja: 'いつものブラウザで開く', ko: '기본 브라우저로 열기' },
+    langAsk: { ja: '2. 韓国語はどのくらい話せますか？（任意）', ko: '2. 한국어를 어느 정도 하시나요?（선택）' },
+    langAskM: { ja: '2. 日本語はどのくらい話せますか？（任意）', ko: '2. 일본어를 어느 정도 하시나요?（선택）' },
+    interpNote: { ja: '話せなくても大丈夫です。オンラインお見合いには、毎回プロの通訳が無料で同席します。', ko: '못 하셔도 괜찮습니다. 온라인 맞선에는 매번 전문 통역사가 무료로 함께합니다.' },
     secNeed: { ja: '1. 必須項目（6つ）', ko: '1. 필수 항목（6개）' },
-    secMore: { ja: '2. くわしいプロフィール（任意）', ko: '2. 자세한 프로필（선택）' },
+    secMore: { ja: '3. くわしいプロフィール（任意）', ko: '3. 자세한 프로필（선택）' },
     secMoreNote: { ja: 'ここは空欄のままでも登録できます。スタッフが確認を始めるまでは、あとから追加できます。', ko: '비워 두어도 등록할 수 있습니다. 담당자가 확인을 시작하기 전까지는 나중에 추가할 수 있습니다.' },
     draftNote: { ja: '入力した内容は、この端末に自動で保存されます（写真を除く）。7日間、またはログアウトするまで残ります。', ko: '입력한 내용은 이 기기에 자동으로 저장됩니다（사진 제외）. 7일 동안 또는 로그아웃할 때까지 남습니다.' },
     draftBack: { ja: '前回の続きから表示しています。', ko: '지난번에 입력하던 내용을 불러왔습니다.' },
@@ -456,12 +459,19 @@
         need.append(el('label', { class: 'field', for: 'age-auto' }, el('span', {}, t('ageAuto')), ageBox));
       }
     });
-    f.append(el('h2', {}, t('secNeed')), need, el('h2', {}, t('secMore')), el('p', { class: 'muted small' }, t('secMoreNote')));
+    // Language level is asked on its own, unfolded, with the interpreter note for low levels.
+    const langFd = all.find((fd) => fd.k === 'langLevel');
+    const langNote = el('p', { class: 'notice small', id: 'interp-note' }, t('interpNote'));
+    const showLangNote = (v) => { langNote.hidden = !['none', 'basic'].includes(v); };
+    showLangNote(profile.langLevel);
+    f.append(el('h2', {}, t('secNeed')), need,
+      langFd ? el('h2', {}, t(g === 'm' ? 'langAskM' : 'langAsk')) : null, langFd ? el('div', { class: 'form-grid' }, field(langFd)) : null, langFd ? langNote : null,
+      el('h2', {}, t('secMore')), el('p', { class: 'muted small' }, t('secMoreNote')));
     // Optional sections stay folded; all open when staff asked for corrections.
     const openAll = !!(appDoc && appDoc.status === 'returned');
     const fold = (id, title, body) => el('details', { class: 'fold', 'data-sec': id, open: keep ? keep.open.includes(id) : openAll }, el('summary', {}, title), body);
     KF.SECTIONS.forEach((s) => {
-      const rest = KF.forGender(s.fields, g).filter((fd) => !fd.req);
+      const rest = KF.forGender(s.fields, g).filter((fd) => !fd.req && fd.k !== 'langLevel');
       if (rest.length) f.append(fold(s.id, s[KC.lang], el('div', { class: 'form-grid' }, rest.map(field))));
     });
     f.append(fold('photo', t('photo'), img));
@@ -477,6 +487,7 @@
       m.textContent = text;
     }
     ['input', 'change'].forEach((type) => f.addEventListener(type, (e) => {
+      if (e.target.name === 'langLevel') showLangNote(e.target.value);
       if (e.target.name === 'birth') f.querySelector('#age-auto').value = KC.ageFrom(e.target.value) ?? '';
       if (e.target.name || e.target === consent) mark(e.target, '');
       if (e.target.name && !appDoc) saveDraft(gender, KC.readFields(f, all));
