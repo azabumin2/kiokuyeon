@@ -61,6 +61,25 @@ await check('male member: cannot read a female member record', async () => denie
 await check('male member: cannot list members', async () => denied(await list('members', MALE)));
 await check('male member: cannot search female members', async () => denied(await query('members', 'gender', 'female', MALE)));
 await check('male member: cannot search female applications', async () => denied(await query('applications', 'gender', 'female', MALE)));
+// Second photo (photos/{uid}_2) and the larger profile
+const commit = (writes, auth) => fetch(`${DOCS}:commit`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: auth }, body: JSON.stringify({ writes }) }).then((r) => r.status);
+const name = (path) => `projects/${PROJECT}/databases/(default)/documents/${path}`;
+const stamp = (...f) => f.map((fieldPath) => ({ fieldPath, setToServerValue: 'REQUEST_TIME' }));
+const photo = (key, auth) => commit([{ update: { name: name('photos/' + key), fields: { data: str('z') } }, updateTransforms: stamp('updatedAt') }], auth);
+const submit = (uid, extra, auth) => commit([{ update: { name: name('applications/' + uid), fields: {
+  gender: str('female'), status: str('submitted'), consent: { booleanValue: true }, hasPhoto: { booleanValue: true }, lang: str('ja'),
+  profile: { mapValue: { fields: { name: str('花子'), birth: str('1990-01-01'), region: str('東京都'), email: str('f@example.com'), ...extra } } } } },
+  updateMask: { fieldPaths: ['gender', 'status', 'consent', 'hasPhoto', 'lang', 'profile'] }, updateTransforms: stamp('updatedAt') }], auth);
+const many = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['k' + i, str('1')]));
+const family = (n) => ({ familyMembers: { arrayValue: { values: Array.from({ length: n }, () => ({ mapValue: { fields: { rel: str('father') } } })) } } });
+await check('female member: saves and reads her second photo', async () => allowed(await photo('uF_2', FEMALE)) && allowed(await get('photos/uF_2', FEMALE)));
+await check('female member: cannot save a third photo', async () => denied(await photo('uF_3', FEMALE)));
+await check('male member: cannot read or replace a female second photo', async () => denied(await get('photos/uF_2', MALE)) && denied(await photo('uF_2', MALE)));
+await check('female member: submits a profile with 80 items and family', async () => allowed(await submit('uF', { ...many(70), ...family(5) }, FEMALE)));
+await check('female member: profile over 100 items is refused', async () => denied(await submit('uF', many(100), FEMALE)));
+await check('female member: more than 10 family members is refused', async () => denied(await submit('uF', family(11), FEMALE)));
+await put('applications/uM', { gender: str('male'), status: str('approved'), profile: { mapValue: { fields: { name: str('철수') } } } });
+await check('approved member: cannot change photos any more', async () => denied(await photo('uM_2', MALE)));
 // Not signed in
 await check('signed out: cannot read members', async () => denied(await list('members')));
 // Staff

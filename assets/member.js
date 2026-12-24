@@ -109,7 +109,7 @@
   });
 
   const app = document.getElementById('app');
-  let user = null, appDoc = null, photo = null;
+  let user = null, appDoc = null, photos = [];
   let inquiries = [], intros = [], unsub = [], formOpen = false;
   const cards = {};
   // Form being filled in right now (kept when the language is switched).
@@ -149,10 +149,10 @@
   async function load() {
     const [a, p] = await Promise.all([
       KC.db.collection('applications').doc(user.uid).get(),
-      KC.db.collection('photos').doc(user.uid).get(),
+      KC.loadPhotos(user.uid),
     ]);
     appDoc = a.exists ? a.data() : null;
-    photo = p.exists ? p.data().data : null;
+    photos = p;
   }
 
   function render() {
@@ -396,12 +396,7 @@
   function statusView() {
     const g = appDoc.gender === 'male' ? 'm' : 'f';
     const editable = ['submitted', 'returned'].includes(appDoc.status);
-    const dl = el('dl', { class: 'view' });
-    KF.SECTIONS.forEach((s) => KF.forGender(s.fields, g).forEach((f) => {
-      const v = KC.display(f, g, (appDoc.profile || {})[f.k]);
-      if (v) dl.append(el('dt', {}, KF.label(f, g, KC.lang)), el('dd', {}, v));
-    }));
-    const optional = KF.SECTIONS.flatMap((x) => KF.forGender(x.fields, g)).filter((x) => !x.req);
+    const optional = KF.SECTIONS.flatMap((x) => KF.forGender(x.fields, g)).filter((x) => !x.req && !x.legacy);
     const sparse = appDoc.status === 'submitted' && optional.filter((x) => (appDoc.profile || {})[x.k] != null).length < optional.length / 2;
     page(tabs(),
       el('section', { class: 'card' },
@@ -414,36 +409,22 @@
         editable ? el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => form(appDoc.gender) }, t(sparse ? 'addMore' : 'editMine')))
           : el('p', { class: 'muted' }, t('lockedNote'))),
       el('section', { class: 'card' },
-        el('div', { class: 'photo' }, photo ? el('img', { src: photo, alt: t('photo') }) : el('div', { class: 'ph' }, t('photo'))),
-        el('div', { style: 'margin-top:16px' }, dl)));
+        KC.photoView(photos), KC.profileView(appDoc.profile, g)));
   }
 
-  // keep: what was typed before a language switch { values, photo, photoChanged, consent, open }.
+  // keep: what was typed before a language switch { values, photos, photoChanged, consent, open }.
   function form(gender, keep) {
     formOpen = true;
     const g = gender === 'male' ? 'm' : 'f';
     let draft = keep || appDoc ? null : readDraft();
     if (draft && draft.gender !== gender) draft = null;
     const profile = keep ? keep.values : Object.assign({ email: user.email || '' }, appDoc ? appDoc.profile : {}, draft ? draft.values : {});
-    let newPhoto = keep ? keep.photo : photo, photoChanged = keep ? keep.photoChanged : false;
+    const picker = KC.photoPicker(keep ? keep.photos : photos, keep && keep.photoChanged);
     const all = KF.SECTIONS.flatMap((s) => KF.forGender(s.fields, g));
     const f = el('form', { class: 'card', novalidate: true });
     f.append(el('h1', {}, t('formTitle'), ' — ', t(gender)));
     if (!appDoc) f.append(el('p', { class: 'muted' }, t('formIntro')));
     if (draft) f.append(el('p', { class: 'notice' }, t('draftBack')));
-
-    const img = el('div', { class: 'photo' });
-    const fileInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', id: 'photo-file', class: 'sr' , style: 'max-width:260px' });
-    function drawPhoto() {
-      img.replaceChildren(newPhoto ? el('img', { src: newPhoto, alt: t('photo') }) : el('div', { class: 'ph' }, t('photo')),
-        el('div', {}, el('label', { for: 'photo-file' }, t('photoPick')), fileInput,
-          newPhoto ? el('div', {}, el('button', { type: 'button', class: 'danger', style: 'margin-top:8px', onclick: () => { newPhoto = null; photoChanged = true; fileInput.value = ''; drawPhoto(); } }, t('photoRemove'))) : null));
-    }
-    fileInput.addEventListener('change', async () => {
-      try { newPhoto = await KC.resizePhoto(fileInput.files[0]); photoChanged = true; drawPhoto(); }
-      catch (e) { KC.toast(t('photoBad'), true); fileInput.value = ''; }
-    });
-    drawPhoto();
 
     const AUTOFILL = { name: 'name', birth: 'bday', email: 'email', phone: 'tel' };
     function field(fd) {
@@ -470,16 +451,17 @@
     // Optional sections stay folded; all open when staff asked for corrections.
     const openAll = !!(appDoc && appDoc.status === 'returned');
     const fold = (id, title, body) => el('details', { class: 'fold', 'data-sec': id, open: keep ? keep.open.includes(id) : openAll }, el('summary', {}, title), body);
+    f.append(fold('photo', t('photo'), picker.node));
     KF.SECTIONS.forEach((s) => {
-      const rest = KF.forGender(s.fields, g).filter((fd) => !fd.req && fd.k !== 'langLevel');
+      const rest = KF.forGender(s.fields, g).filter((fd) => !fd.req && fd.k !== 'langLevel' && KC.inForm(fd, profile));
       if (rest.length) f.append(fold(s.id, s[KC.lang], el('div', { class: 'form-grid' }, rest.map(field))));
     });
-    f.append(fold('photo', t('photo'), img));
 
-    live = { gender, snapshot: () => ({ values: KC.readFields(f, all), photo: newPhoto, photoChanged, consent: consent.checked,
+    live = { gender, snapshot: () => ({ values: KC.readFields(f, all), photos: picker.list(), photoChanged: picker.changed, consent: consent.checked,
       open: [...f.querySelectorAll('details.fold[open]')].map((d) => d.dataset.sec) }) };
     function mark(n, text) {
       const box = n.closest('label');
+      if (!box) return;
       let m = box.querySelector('.err');
       n.setAttribute('aria-invalid', String(!!text));
       if (!text) { if (m) m.remove(); return; }
@@ -490,7 +472,7 @@
       if (e.target.name === 'langLevel') showLangNote(e.target.value);
       if (e.target.name === 'birth') f.querySelector('#age-auto').value = KC.ageFrom(e.target.value) ?? '';
       if (e.target.name || e.target === consent) mark(e.target, '');
-      if (e.target.name && !appDoc) saveDraft(gender, KC.readFields(f, all));
+      if (e.target.type !== 'file' && !appDoc) saveDraft(gender, KC.readFields(f, all));
     }));
 
     const consent = el('input', { type: 'checkbox', id: 'consent', checked: keep ? keep.consent : !!(appDoc && appDoc.consent) });
@@ -512,6 +494,8 @@
         mark(n, text);
         if (text) bad.push(n);
       });
+      // Inputs inside the family rows (e.g. an impossible birth year).
+      f.querySelectorAll('[data-k] input').forEach((n) => { const ok = n.checkValidity(); mark(n, ok ? '' : t('fieldBad')); if (!ok) bad.push(n); });
       if (!consent.checked) { mark(consent, t('consentMissing')); bad.push(consent); }
       if (bad.length) {
         bad.forEach((n) => { const d = n.closest('details'); if (d) d.open = true; });
@@ -520,13 +504,10 @@
       }
       submitBtn.disabled = true;
       try {
-        const photoRef = KC.db.collection('photos').doc(user.uid);
-        if (photoChanged) {
-          if (newPhoto) await photoRef.set({ data: newPhoto, updatedAt: KC.ts() });
-          else await photoRef.delete();
-        }
+        const list = picker.list();
+        if (picker.changed) await KC.savePhotos(user.uid, list);
         const ref = KC.db.collection('applications').doc(user.uid);
-        const body = { profile: values, status: 'submitted', consent: true, lang: KC.lang, hasPhoto: !!newPhoto, updatedAt: KC.ts() };
+        const body = { profile: values, status: 'submitted', consent: true, lang: KC.lang, hasPhoto: list.length > 0, updatedAt: KC.ts() };
         if (appDoc) await ref.update(body);
         else await ref.set(Object.assign({ gender, createdAt: KC.ts() }, body));
         const first = !appDoc;
@@ -559,7 +540,7 @@
   if (KC.auth) {
     KC.auth.getRedirectResult().catch(KC.fail);
     KC.auth.onAuthStateChanged(async (u) => {
-      user = u; appDoc = null; photo = null; inquiries = []; intros = [];
+      user = u; appDoc = null; photos = []; inquiries = []; intros = [];
       Object.keys(cards).forEach((k) => delete cards[k]);
       if (u && !KC.needsVerification(u)) {
         page(el('p', { class: 'muted' }, t('loading')));

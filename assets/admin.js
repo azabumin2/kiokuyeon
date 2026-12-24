@@ -288,25 +288,6 @@
         : el('p', { class: 'muted' }, t('none')));
   }
 
-  function profileView(profile, g) {
-    const box = el('div');
-    KF.SECTIONS.forEach((s) => {
-      const dl = el('dl', { class: 'view' });
-      KF.forGender(s.fields, g).forEach((f) => {
-        const v = KC.display(f, g, (profile || {})[f.k]);
-        if (f.k === 'birth' && v) dl.append(el('dt', {}, KF.label(f, g, KC.lang)), el('dd', {}, v + '（' + t('age') + ' ' + (KC.ageFrom(v) ?? '-') + '）'));
-        else if (v) dl.append(el('dt', {}, KF.label(f, g, KC.lang)), el('dd', {}, v));
-      });
-      if (dl.childElementCount) box.append(el('h2', {}, s[KC.lang]), dl);
-    });
-    return box;
-  }
-  async function photoBox(key) {
-    if (!key) return el('div', { class: 'ph' }, t('photo'));
-    const p = await col('photos').doc(key).get();
-    return p.exists ? el('img', { src: p.data().data, alt: t('photo') }) : el('div', { class: 'ph' }, t('photo'));
-  }
-
   async function appDetail(uid) {
     const ref = col('applications').doc(uid);
     const snap = await ref.get();
@@ -332,16 +313,16 @@
     }
     actions.append(el('button', { type: 'button', class: 'danger', onclick: () => {
       if (!confirm(t('confirmDelete'))) return;
-      act(async () => { await ref.delete(); if (!a.memberId) await col('photos').doc(uid).delete(); go('#/apps'); });
+      act(async () => { await ref.delete(); if (!a.memberId) await KC.deletePhotos(uid); go('#/apps'); });
     } }, t('delete')));
     page(el('p', {}, el('a', { href: '#/apps' }, '← ', t('navApps'))),
       el('section', { class: 'card' },
         el('h1', {}, t('appDetail'), '：', (a.profile || {}).name || ''),
         el('p', {}, t(a.gender), ' ', badge(a.status, appStatusLabel(a.status)), ' ', el('span', { class: 'muted' }, t('updated'), ' ', KC.fmtTime(a.updatedAt))),
-        el('div', { class: 'photo' }, await photoBox(a.hasPhoto ? uid : null)),
+        KC.photoView(await KC.loadPhotos(a.hasPhoto ? uid : null)),
         a.status !== 'approved' ? el('label', { class: 'field wide', for: 'review-note', style: 'margin-top:16px' }, el('span', {}, t('returnNote')), note) : null,
         actions),
-      el('section', { class: 'card' }, profileView(a.profile, g)));
+      el('section', { class: 'card' }, KC.profileView(a.profile, g)));
   }
 
   async function approve(uid, a) {
@@ -771,19 +752,19 @@
         suspended ? el('p', { class: 'alert' }, t('suspendedNote'), ad.suspendReason ? '（' + ad.suspendReason + '）' : '') : null,
         el('p', { class: 'muted' }, t(m.gender), ' · ', t('age'), ' ', age(pr) ?? '-', ' · ', t('updated'), ' ', KC.fmtTime(m.updatedAt), m.updatedBy ? ' (' + m.updatedBy + ')' : '',
           m.sourceUid ? el('span', {}, ' · ', el('a', { href: '#/app/' + m.sourceUid }, t('fromApp'))) : null),
-        el('div', { class: 'photo' }, await photoBox(m.photoKey)),
+        KC.photoView(await KC.loadPhotos(m.photoKey)),
         el('div', { class: 'actions' }, el('a', { class: 'button', href: '#/member/' + id + '/edit' }, t('edit')),
           !suspended && ad.status === 'active' ? el('a', { class: 'button', href: '#/member/' + id + '/intro' }, t('introduce')) : null,
           m.gender === 'female' ? el('a', { class: 'button secondary', href: matchHref }, t('matchMen')) : null,
           el('button', { type: 'button', class: 'danger', onclick: () => setSuspended(id, m, !suspended) }, suspended ? t('unsuspend') : t('suspend')),
           el('button', { type: 'button', class: 'danger', onclick: () => deleteMember(id, m) }, t('delete')))),
+      el('section', { class: 'card' }, KC.profileView(pr, g, ad)),
       el('section', { class: 'card' }, el('h2', { style: 'margin-top:0' }, t('adminSection')), adminDl),
       el('section', { class: 'card' }, el('h2', { style: 'margin-top:0' }, t('timeline')), await timeline(id, m)),
       el('section', { class: 'card' }, el('h2', { style: 'margin-top:0' }, t('noIntroTitle')), noIntroBox,
         el('div', { class: 'actions' }, el('label', { class: 'field', for: 'nointro-sel', style: 'min-width:240px' }, el('span', {}, t('noIntroTitle')), exSel), exAdd)),
       el('section', { class: 'card' }, el('h2', { style: 'margin-top:0' }, t('records')), recBox),
-      recForm,
-      el('section', { class: 'card' }, profileView(pr, g)));
+      recForm);
   }
 
   async function deleteMember(id, m) {
@@ -792,7 +773,7 @@
       const ref = col('members').doc(id);
       const [recs, acts] = await Promise.all([ref.collection('records').get(), ref.collection('activity').get()]);
       await Promise.all(recs.docs.concat(acts.docs).map((d) => d.ref.delete()));
-      if (m.photoKey) await col('photos').doc(m.photoKey).delete();
+      if (m.photoKey) await KC.deletePhotos(m.photoKey);
       await ref.delete();
       KC.toast(t('saved'));
       go('#/members?g=' + m.gender);
@@ -805,30 +786,23 @@
     if (id) { const s = await ref.get(); if (!s.exists) return page(el('p', { class: 'alert' }, t('none'))); m = s.data(); }
     const g = gKey(m.gender);
     const photoKey = m.photoKey || 'm_' + ref.id;
-    let photo = null, photoChanged = false;
-    if (m.photoKey) { const p = await col('photos').doc(m.photoKey).get(); if (p.exists) photo = p.data().data; }
+    const picker = KC.photoPicker(await KC.loadPhotos(m.photoKey));
 
     const f = el('form', { class: 'card', novalidate: true });
     f.append(el('h1', {}, id ? t('memberEdit') : t('newMember'), ' — ', t(m.gender)));
-    const photoWrap = el('div', { class: 'photo' });
-    const fileInput = el('input', { type: 'file', accept: 'image/jpeg,image/png', id: 'photo-file', style: 'max-width:260px' });
-    const drawPhoto = () => photoWrap.replaceChildren(photo ? el('img', { src: photo, alt: t('photo') }) : el('div', { class: 'ph' }, t('photo')),
-      el('div', {}, el('label', { for: 'photo-file' }, t('photoPick')), fileInput,
-        photo ? el('div', {}, el('button', { type: 'button', class: 'danger', style: 'margin-top:8px', onclick: () => { photo = null; photoChanged = true; fileInput.value = ''; drawPhoto(); } }, t('photoRemove'))) : null));
-    fileInput.addEventListener('change', async () => {
-      try { photo = await KC.resizePhoto(fileInput.files[0]); photoChanged = true; drawPhoto(); }
-      catch (e) { KC.toast(t('photoBad'), true); fileInput.value = ''; }
-    });
-    drawPhoto();
-    f.append(photoWrap);
+    f.append(el('h2', {}, t('photo')), picker.node);
 
     const adminGrid = el('div', { class: 'form-grid' }, KF.forGender(KF.ADMIN, g).map((fd) => KC.fieldInput(fd, g, (m.admin || {})[fd.k], 'a')));
     f.append(el('h2', {}, t('adminSection')), adminGrid);
     // Staff may register members without every self-registration field; only the name is required here.
     const profileFields = KF.SECTIONS.flatMap((s) => KF.forGender(s.fields, g)).map((fd) => Object.assign({}, fd, { req: fd.k === 'name' }));
     const profileWrap = el('div');
-    KF.SECTIONS.forEach((s) => profileWrap.append(el('h2', {}, s[KC.lang]),
-      el('div', { class: 'form-grid' }, profileFields.filter((fd) => KF.forGender(s.fields, g).some((x) => x.k === fd.k)).map((fd) => KC.fieldInput(fd, g, (m.profile || {})[fd.k], 'p')))));
+    KF.SECTIONS.forEach((s) => {
+      const list = profileFields.filter((fd) => KC.inForm(fd, m.profile) && KF.forGender(s.fields, g).some((x) => x.k === fd.k));
+      profileWrap.append(el('h2', {}, s[KC.lang]), el('div', { class: 'form-grid' }, list.map((fd) => KC.fieldInput(fd, g, (m.profile || {})[fd.k], 'p'))));
+      // Staff's own introduction of the member comes right after the member's PR.
+      if (s.id === 'pr') profileWrap.append(el('div', { class: 'form-grid agency' }, KF.AGENCY.map((fd) => KC.fieldInput(fd, g, (m.admin || {})[fd.k], 'a'))));
+    });
     f.append(profileWrap);
     const saveBtn = el('button', { type: 'submit' }, t('save'));
     f.append(el('div', { class: 'actions' }, saveBtn, el('a', { class: 'button secondary', href: id ? '#/member/' + id : '#/members?g=' + m.gender }, t('cancel'))));
@@ -838,16 +812,14 @@
       const profile = KC.readFields(profileWrap, profileFields);
       const miss = KC.missing(profile, profileFields, g);
       if (miss.length) return KC.toast(t('requiredMissing') + miss.join('、'), true);
-      const admin = KC.readFields(adminGrid, KF.forGender(KF.ADMIN, g));
+      const admin = Object.assign(KC.readFields(adminGrid, KF.forGender(KF.ADMIN, g)), KC.readFields(profileWrap, KF.AGENCY));
       saveBtn.disabled = true;
       try {
-        if (photoChanged) {
-          if (photo) await col('photos').doc(photoKey).set({ data: photo, updatedAt: KC.ts() });
-          else await col('photos').doc(photoKey).delete();
-        }
+        const photos = picker.list();
+        if (picker.changed) await KC.savePhotos(photoKey, photos);
         const before = (m.admin || {});
         ['prevStatus', 'suspendReason'].forEach((k) => { if (before[k] != null && admin.status === 'suspended') admin[k] = before[k]; });
-        const body = { profile, admin, photoKey: photo ? photoKey : null, updatedAt: KC.ts(), updatedBy: user.email || user.uid };
+        const body = { profile, admin, photoKey: photos.length ? photoKey : null, updatedAt: KC.ts(), updatedBy: user.email || user.uid };
         // Keep the member's own account in step when staff change suspension from the edit form.
         if (id && m.sourceUid && (before.status === 'suspended') !== (admin.status === 'suspended')) {
           await col('applications').doc(m.sourceUid).set({ suspended: admin.status === 'suspended' }, { merge: true });

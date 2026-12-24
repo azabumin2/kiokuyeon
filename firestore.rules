@@ -18,11 +18,14 @@ service cloud.firestore {
       return !exists(appPath(uid)) || get(appPath(uid)).data.status in ['submitted', 'returned'];
     }
     function validProfile(p) {
-      return p is map && p.size() <= 60
+      return p is map && p.size() <= 100
         && p.name is string && p.name.size() > 0 && p.name.size() <= 100
         && p.birth is string && p.birth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && p.region is string && p.region.size() > 0 && p.region.size() <= 80
-        && p.email is string && p.email.size() <= 254;
+        && p.email is string && p.email.size() <= 254
+        && p.get('familyMembers', []) is list && p.get('familyMembers', []).size() <= 10
+        && p.get('interests', {}) is map && p.get('interests', {}).size() <= 40
+        && p.get('qa', {}) is map && p.get('qa', {}).size() <= 40;
     }
     function validSubmission(d) {
       return d.status == 'submitted' && d.consent == true && d.hasPhoto is bool
@@ -48,14 +51,16 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Up to two photos per member: photos/{uid} (main) and photos/{uid}_2.
+    function ownPhoto(key) { return signedIn() && (key == request.auth.uid || key == request.auth.uid + '_2'); }
     match /photos/{key} {
-      allow read: if isOwner(key) || isAdmin();
-      allow create, update: if isAdmin() || (isOwner(key) && confirmed() && appEditable(key)
+      allow read: if ownPhoto(key) || isAdmin();
+      allow create, update: if isAdmin() || (ownPhoto(key) && confirmed() && appEditable(request.auth.uid)
         && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
         && request.resource.data.data is string
         && request.resource.data.data.size() < 750000
         && request.resource.data.updatedAt == request.time);
-      allow delete: if isAdmin() || (isOwner(key) && appEditable(key));
+      allow delete: if isAdmin() || (ownPhoto(key) && appEditable(request.auth.uid));
     }
 
     match /members/{memberId} {

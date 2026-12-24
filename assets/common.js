@@ -98,6 +98,12 @@
     photo: { ja: '写真', ko: '사진' },
     photoPick: { ja: '写真を選ぶ（JPEG・PNG）', ko: '사진 선택（JPEG·PNG）' },
     photoRemove: { ja: '写真を削除', ko: '사진 삭제' },
+    photo1: { ja: '写真1（メイン）', ko: '사진 1（대표）' },
+    photo2: { ja: '写真2', ko: '사진 2' },
+    photoZoom: { ja: '写真を大きく表示', ko: '사진 크게 보기' },
+    familyAdd: { ja: '＋ 家族を追加', ko: '＋ 가족 추가' },
+    familyRemove: { ja: 'この行を削除', ko: '이 줄 삭제' },
+    close: { ja: '閉じる', ko: '닫기' },
     photoBad: { ja: 'JPEGまたはPNGの画像（20MBまで）を選んでください。', ko: 'JPEG 또는 PNG 이미지（20MB 이하）를 선택해 주세요.' },
     confirmDelete: { ja: '削除すると元に戻せません。削除しますか？', ko: '삭제하면 되돌릴 수 없습니다. 삭제할까요?' },
     st_submitted: { ja: '受付済み（確認待ち）', ko: '접수 완료（확인 대기）' },
@@ -176,15 +182,77 @@
   }
 
   // ---------- Form rendering ----------
+  const changed = (n) => n.dispatchEvent(new Event('change', { bubbles: true }));
+  // Row of toggle buttons; pressing the chosen one again clears it (single choice unless multi).
+  function chips(opts, picked, multi, label) {
+    const row = el('div', { class: 'chips', role: 'group', 'aria-label': label });
+    opts.forEach((x) => row.append(el('button', { type: 'button', class: 'chip', 'data-v': x.code, 'aria-pressed': String(picked.includes(x.code)), onclick: (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      if (!multi) row.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      changed(row);
+    } }, x[lang])));
+    return { node: row, read: () => [...row.querySelectorAll('[aria-pressed="true"]')].map((b) => b.dataset.v) };
+  }
+  // One single-choice row per entry; the value is a map { entry code: choice code }.
+  function choiceList(entries, optsOf, value, cls) {
+    const box = el('div', { class: cls }), rows = [];
+    entries.forEach((e) => {
+      const c = chips(optsOf(e), [(value || {})[e.code]], false, e[lang]);
+      rows.push([e.code, c]);
+      box.append(el('div', { class: 'choice-row' }, el('span', {}, e[lang]), c.node));
+    });
+    return { node: box, read: () => {
+      const out = {};
+      rows.forEach(([k, c]) => { const v = c.read()[0]; if (v) out[k] = v; });
+      return Object.keys(out).length ? out : null;
+    } };
+  }
+  function familyEditor(f, value, id) {
+    const rows = el('div', { class: 'fam-rows' });
+    let seq = 0;
+    const add = el('button', { type: 'button', class: 'secondary' }, t('familyAdd'));
+    const limit = () => { add.disabled = rows.childElementCount >= f.max; };
+    const addRow = (v) => {
+      const row = el('div', { class: 'fam-row' }, el('div', { class: 'form-grid' }, KF.FAMILY.map((x) => fieldInput(x, 'f', v[x.k], id + '-' + seq))),
+        el('button', { type: 'button', class: 'danger small', onclick: () => { row.remove(); limit(); changed(rows); } }, t('familyRemove')));
+      seq++;
+      rows.append(row); limit();
+      return row;
+    };
+    (Array.isArray(value) ? value : []).forEach(addRow);
+    add.addEventListener('click', () => addRow({}).querySelector('select').focus());
+    return { node: el('div', {}, rows, add), read: () => {
+      const list = [...rows.children].map((r) => readFields(r, KF.FAMILY)).filter((v) => Object.keys(v).length);
+      return list.length ? list : null;
+    } };
+  }
+  const COMPOSITE = {
+    checks: (f, value) => { const c = chips(f.opts, Array.isArray(value) ? value : [], true, f[lang]); return { node: c.node, read: () => { const v = c.read(); return v.length ? v : null; } }; },
+    grades: (f, value) => choiceList(f.topics, () => f.levels, value, 'grades'),
+    qa: (f, value) => choiceList(f.items, (q) => q.a, value, 'qa-form'),
+    family: familyEditor,
+  };
+  // Fields replaced by newer ones stay in the form only while they still hold a value.
+  const inForm = (f, values) => !f.legacy || ((values || {})[f.k] != null && values[f.k] !== '');
+
   function fieldInput(f, g, value, idPrefix) {
     const id = (idPrefix || 'f') + '-' + f.k;
+    const hint = f.hint ? el('small', { class: 'hint' }, f.hint[lang]) : null;
+    if (COMPOSITE[f.type]) {
+      const box = COMPOSITE[f.type](f, value, id);
+      const n = el('div', { class: 'field wide', role: 'group', 'aria-labelledby': id + '-label', 'data-k': f.k },
+        el('span', { id: id + '-label' }, KF.label(f, g, lang)), hint, box.node);
+      n.readValue = box.read;
+      return n;
+    }
     const v = value == null ? '' : String(value);
     let input;
     if (f.type === 'select') {
       input = el('select', { id, name: f.k }, el('option', { value: '' }, '—'),
         f.opts.map((x) => el('option', { value: x.code, selected: x.code === v }, x[lang])));
     } else if (f.type === 'textarea') {
-      input = el('textarea', { id, name: f.k, maxlength: f.max, rows: 4 });
+      input = el('textarea', { id, name: f.k, maxlength: f.max, rows: f.rows || 4 });
       input.value = v;
     } else {
       input = el('input', { id, name: f.k, type: f.type, value: v,
@@ -193,12 +261,17 @@
         inputmode: f.type === 'number' ? 'numeric' : null });
     }
     if (f.req) input.required = true;
-    return el('label', { class: 'field' + (f.type === 'textarea' ? ' wide' : ''), for: id },
-      el('span', {}, KF.label(f, g, lang), f.req ? el('em', {}, t('required')) : null), input);
+    return el('label', { class: 'field' + (f.type === 'textarea' || f.wide ? ' wide' : ''), for: id },
+      el('span', {}, KF.label(f, g, lang), f.req ? el('em', {}, t('required')) : null), hint, input);
   }
   function readFields(root, fields) {
     const out = {};
     fields.forEach((f) => {
+      if (COMPOSITE[f.type]) {
+        const box = root.querySelector('[data-k="' + f.k + '"]'), val = box && box.readValue();
+        if (val) out[f.k] = val;
+        return;
+      }
       const n = root.querySelector('[name="' + f.k + '"]');
       if (!n) return;
       const v = n.value.trim();
@@ -212,18 +285,109 @@
   }
   function display(f, g, value) {
     if (value == null || value === '') return '';
+    if (f.type === 'checks') return Array.isArray(value) ? f.opts.filter((x) => value.includes(x.code)).map((x) => x[lang]).join('・') : '';
     return f.type === 'select' ? KF.optionLabel(f, value, lang) : String(value);
   }
 
+  // ---------- Profile sheet (read-only view shared by the member page and the admin screen) ----------
+  const prBox = (title, text) => el('div', { class: 'prbox' }, el('h3', {}, title), el('p', {}, text));
+  // Japanese pages show the era year as well, e.g. 昭和47年/1972年.
+  function birthYear(y) {
+    if (lang === 'ko') return y + '년';
+    const era = [[2019, '令和'], [1989, '平成'], [1926, '昭和'], [1912, '大正']].find(([from]) => y >= from);
+    return (era ? era[1] + (y === era[0] ? '元' : y - era[0] + 1) + '年/' : '') + y + '年';
+  }
+  function familyTable(list) {
+    return el('div', { class: 'table-wrap' }, el('table', { class: 'fam-table' }, el('thead', {}, el('tr', {}, KF.FAMILY.map((x) => el('th', {}, x[lang])))),
+      el('tbody', {}, list.map((r) => el('tr', {}, KF.FAMILY.map((x) => el('td', {}, x.k === 'year' && r.year ? birthYear(r.year) : display(x, 'f', r[x.k]))))))));
+  }
+  function gradesView(f, value) {
+    return el('div', {}, f.levels.map((lv) => {
+      const hit = f.topics.filter((x) => value[x.code] === lv.code);
+      return hit.length ? [el('h4', {}, lv[lang]), el('div', { class: 'chips' }, hit.map((x) => el('span', { class: 'tag' }, x[lang])))] : [];
+    }).flat());
+  }
+  function qaView(f, value) {
+    return el('div', { class: 'qa' }, f.items.filter((q) => value[q.code]).map((q) => el('div', {}, el('h4', {}, 'Q. ', q[lang]),
+      el('p', {}, q.a.map((x, i) => [i ? ' / ' : '', x.code === value[q.code] ? el('b', {}, x[lang]) : x[lang]]).flat()))));
+  }
+  // agency: { k: value } of KF.AGENCY fields, shown right after the member's own PR.
+  function profileView(profile, g, agency) {
+    const p = profile || {}, box = el('div', { class: 'profile' });
+    KF.SECTIONS.forEach((s) => {
+      const dl = el('dl', { class: 'sheet' }), rest = [];
+      KF.forGender(s.fields, g).forEach((f) => {
+        const raw = p[f.k];
+        if (raw == null || raw === '') return;
+        if (f.type === 'family') return rest.push(familyTable(raw));
+        if (f.type === 'grades') return rest.push(gradesView(f, raw));
+        if (f.type === 'qa') return rest.push(qaView(f, raw));
+        let v = display(f, g, raw);
+        if (!v) return;
+        if (f.type === 'textarea') return rest.push(prBox(KF.label(f, g, lang), v));
+        if (f.k === 'birth') v += '（' + t('age') + ' ' + (ageFrom(v) ?? '-') + '）';
+        dl.append(el('div', { class: f.wide || v.length > 40 ? 'wide' : null }, el('dt', {}, KF.label(f, g, lang)), el('dd', {}, v)));
+      });
+      if (dl.childElementCount || rest.length) box.append(el('h2', {}, s[lang]), dl.childElementCount ? dl : '', ...rest);
+      if (s.id === 'pr') KF.AGENCY.forEach((f) => { const v = (agency || {})[f.k]; if (v) box.append(el('h2', {}, f[lang]), prBox(f[lang], v)); });
+    });
+    return box;
+  }
+
   // ---------- Images ----------
-  // Resize to at most 1000px on the longest side and re-encode as JPEG (also strips EXIF/location data).
+  const PHOTO_MAX = 2;
+  // A member's photos: photos/{key} (main) and photos/{key}_2.
+  const photoKeys = (key) => [key, key + '_2'];
+  async function loadPhotos(key) {
+    if (!key) return [];
+    const docs = await Promise.all(photoKeys(key).map((k) => db.collection('photos').doc(k).get()));
+    return docs.filter((d) => d.exists).map((d) => d.data().data);
+  }
+  async function savePhotos(key, list) {
+    for (const [i, k] of photoKeys(key).entries()) {
+      const ref = db.collection('photos').doc(k);
+      if (list[i]) await ref.set({ data: list[i], updatedAt: ts() }); else await ref.delete();
+    }
+  }
+  const deletePhotos = (key) => Promise.all(photoKeys(key).map((k) => db.collection('photos').doc(k).delete()));
+  function zoom(src) {
+    const d = el('dialog', { class: 'zoom', 'aria-label': t('photo') }, el('img', { src, alt: t('photo') }), el('button', { type: 'button', class: 'secondary', onclick: () => d.close() }, t('close')));
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    d.addEventListener('close', () => d.remove());
+    document.body.append(d); d.showModal();
+  }
+  function photoView(list) {
+    return el('div', { class: 'photos' }, list.length ? list.map((src) => el('button', { type: 'button', class: 'shot', 'aria-label': t('photoZoom'), onclick: () => zoom(src) }, el('img', { src, alt: t('photo') })))
+      : el('div', { class: 'ph' }, t('photo')));
+  }
+  // Picker with two slots. list() returns the chosen photos, main photo first.
+  function photoPicker(initial, wasChanged) {
+    const slots = Array.from({ length: PHOTO_MAX }, (_, i) => initial[i] || null);
+    let dirty = !!wasChanged;
+    const node = el('div', { class: 'photos' });
+    const draw = () => node.replaceChildren(...slots.map((src, i) => {
+      const id = 'photo-file-' + (i + 1), title = t('photo' + (i + 1));
+      const input = el('input', { type: 'file', accept: 'image/jpeg,image/png', id, class: 'sr' });
+      input.addEventListener('change', async () => {
+        if (!input.files[0]) return;
+        try { slots[i] = await resizePhoto(input.files[0]); dirty = true; draw(); }
+        catch (e) { toast(t('photoBad'), true); input.value = ''; }
+      });
+      return el('div', { class: 'slot' }, el('b', {}, title), src ? el('img', { src, alt: title }) : el('div', { class: 'ph' }, title),
+        input, el('label', { for: id, class: 'button secondary' }, t('photoPick')),
+        src ? el('button', { type: 'button', class: 'danger', onclick: () => { slots[i] = null; dirty = true; draw(); } }, t('photoRemove')) : null);
+    }));
+    draw();
+    return { node, list: () => slots.filter(Boolean), get changed() { return dirty; } };
+  }
+  // Resize to at most 1400px on the longest side and re-encode as JPEG (also strips EXIF/location data).
   async function resizePhoto(file) {
     if (!file || !/^image\/(jpeg|png)$/.test(file.type) || file.size > 20 * 1024 * 1024) throw new Error('photo');
     const url = URL.createObjectURL(file);
     try {
       const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-      let max = 1000, quality = 0.82, data = '';
-      for (let i = 0; i < 6; i++) {
+      let max = 1400, quality = 0.82, data = '';
+      for (let i = 0; i < 8; i++) {
         const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.naturalWidth * scale));
@@ -248,5 +412,5 @@
 
   window.KC = { auth, db, ts, configured: configured || useEmulator, signIn, authOptions, emailSignUp, emailSignIn, resetPassword,
     resendVerification, needsVerification, authFail, t, addStrings, get lang() { return lang; }, setLang, langSwitch,
-    el, toast, fail, ageFrom, fmtTime, fieldInput, readFields, missing, display, resizePhoto, count, titleCount, millis };
+    el, toast, fail, ageFrom, fmtTime, fieldInput, readFields, missing, display, inForm, profileView, loadPhotos, savePhotos, deletePhotos, photoView, photoPicker, count, titleCount, millis };
 })();
