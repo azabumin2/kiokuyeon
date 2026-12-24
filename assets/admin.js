@@ -5,6 +5,12 @@
   const { el, t } = KC;
   KC.addStrings({
     adminTitle: { ja: '管理者画面', ko: '관리자 화면' },
+    memberNo: { ja: '会員番号', ko: '회원번호' },
+    memberNoAuto: { ja: '保存すると自動で付きます', ko: '저장하면 자동으로 부여됩니다' },
+    memberNoFull: { ja: 'この日の会員番号（001〜999）をすべて使い切りました。', ko: '이 날짜의 회원번호（001~999）를 모두 사용했습니다.' },
+    memberNoMissing: { ja: '会員番号がまだない会員：', ko: '회원번호가 아직 없는 회원: ' },
+    memberNoAssign: { ja: '登録日順に会員番号を付ける', ko: '등록일 순서로 회원번호 부여' },
+    q: { ja: 'キーワード（会員番号・氏名・地域・職業）', ko: '키워드（회원번호·성명·지역·직업）' },
     adminLogin: { ja: 'スタッフ専用ページです。登録済みのGoogleアカウントでログインしてください。', ko: '직원 전용 페이지입니다. 등록된 Google 계정으로 로그인해 주세요.' },
     notAdmin: { ja: '閲覧する権限がありません。会員の情報（男性会員・女性会員の一覧や詳細）は管理者だけが閲覧できます。', ko: '조회할 권한이 없습니다. 회원 정보（남성 회원·여성 회원 목록과 상세）는 관리자만 조회할 수 있습니다.' },
     toMyPage: { ja: '会員のマイページへ', ko: '회원 마이페이지로' },
@@ -46,7 +52,6 @@
     recordType: { ja: '記録の種類', ko: '기록 종류' },
     noRecords: { ja: '記録はまだありません。', ko: '아직 기록이 없습니다.' },
     by: { ja: '記録者', ko: '기록자' },
-    q: { ja: 'キーワード（氏名・地域・職業）', ko: '키워드（성명·지역·직업）' },
     ageMin: { ja: '年齢（以上）', ko: '나이（이상）' },
     ageMax: { ja: '年齢（以下）', ko: '나이（이하）' },
     heightMin: { ja: '身長（cm以上）', ko: '키（cm 이상）' },
@@ -325,14 +330,37 @@
       el('section', { class: 'card' }, KC.profileView(a.profile, g)));
   }
 
-  async function approve(uid, a) {
+  // Member number: K + M (man) / F (woman) + registration date (Japan/Korea time) + 001-999, e.g. KM20261225001.
+  // counters/{KM20261225}.last holds the last number given that day, so numbers of deleted members are never reused.
+  // Must run before the transaction's first write.
+  async function takeNumber(tx, gender, date) {
+    const day = new Date((date || new Date()).getTime() + 9 * 3600000).toISOString().slice(0, 10).replace(/-/g, '');
+    const prefix = 'K' + (gender === 'male' ? 'M' : 'F') + day, ref = col('counters').doc(prefix);
+    const s = await tx.get(ref), n = (s.exists ? s.data().last : 0) + 1;
+    if (n > 999) { KC.toast(t('memberNoFull'), true); throw new Error('member number'); }
+    tx.set(ref, { last: n });
+    return prefix + String(n).padStart(3, '0');
+  }
+  const approve = (uid, a) => KC.db.runTransaction(async (batch) => {
+    const now = await batch.get(col('applications').doc(uid));
+    if (now.data().status === 'approved') return; // already approved in another window
     const memberRef = col('members').doc();
-    const batch = KC.db.batch();
-    batch.set(memberRef, { gender: a.gender, profile: a.profile || {}, admin: { status: 'active' }, sourceUid: uid,
+    const memberNo = await takeNumber(batch, a.gender);
+    batch.set(memberRef, { memberNo, gender: a.gender, profile: a.profile || {}, admin: { status: 'active' }, sourceUid: uid,
       photoKey: a.hasPhoto ? uid : null, createdAt: KC.ts(), updatedAt: KC.ts(), updatedBy: user.email || user.uid });
     batch.update(col('applications').doc(uid), { status: 'approved', memberId: memberRef.id, reviewNote: '', reviewedAt: KC.ts(), reviewedBy: user.email || user.uid });
-    logActivity(batch, memberRef.id, 'approved');
-    await batch.commit();
+    logActivity(batch, memberRef.id, 'approved', '（' + memberNo + '）');
+  });
+  // Members registered before numbering started get a number based on their own registration date.
+  async function numberExisting(list) {
+    const when = (m) => (m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date());
+    for (const m of list.slice().sort((x, y) => when(x) - when(y))) {
+      await KC.db.runTransaction(async (tx) => {
+        const ref = col('members').doc(m.id), s = await tx.get(ref);
+        if (!s.exists || s.data().memberNo) return;
+        tx.update(ref, { memberNo: await takeNumber(tx, m.gender, when(m)) });
+      });
+    }
   }
 
   // Staff actions are written to members/{id}/activity; the text is rendered in the viewer's language.
@@ -647,7 +675,7 @@
       const pr = m.profile || {}, a = age(pr);
       if (m.gender !== gender) return false;
       if (st !== 'all' && (m.admin || {}).status !== st) return false;
-      if (q && ![pr.name, pr.region, pr.jobDetails, pr.latinSurname, pr.latinGivenName].join(' ').toLowerCase().includes(q)) return false;
+      if (q && ![m.memberNo, pr.name, pr.region, pr.jobDetails, pr.latinSurname, pr.latinGivenName].join(' ').toLowerCase().includes(q)) return false;
       if (ageMin != null && (a == null || a < ageMin)) return false;
       if (ageMax != null && (a == null || a > ageMax)) return false;
       if (hMin != null && !(pr.height >= hMin)) return false;
@@ -675,22 +703,29 @@
     rows.forEach((m) => {
       const pr = m.profile || {}, ad = m.admin || {};
       const tr = el('tr', { class: 'link', tabindex: '0' },
-        el('td', {}, pr.name || ''), el('td', {}, age(pr) ?? ''), el('td', {}, pr.region || ''), el('td', {}, pr.height || ''),
+        el('td', {}, m.memberNo || ''), el('td', {}, pr.name || ''), el('td', {}, age(pr) ?? ''), el('td', {}, pr.region || ''), el('td', {}, pr.height || ''),
         el('td', {}, pr.income != null ? pr.income.toLocaleString() : ''), el('td', {}, pr.jobDetails || ''),
         el('td', {}, badge(ad.status || '', memberStatusLabel(ad.status))), el('td', {}, ad.assigned || ''), el('td', {}, KC.fmtTime(m.updatedAt)));
       const open = () => go('#/member/' + m.id);
       tr.addEventListener('click', open); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
       body.append(tr);
     });
+    const unnumbered = snap.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((m) => !m.memberNo);
+    const assign = el('button', { type: 'button', class: 'secondary' }, t('memberNoAssign'));
+    assign.addEventListener('click', async () => {
+      assign.disabled = true;
+      try { await numberExisting(unnumbered); KC.toast(t('saved')); route(); } catch (e) { KC.fail(e); assign.disabled = false; }
+    });
     const incomeHead = KF.label(KF.SECTIONS[2].fields.find((f) => f.k === 'income'), g, KC.lang);
     page(el('h1', {}, gender === 'male' ? t('navMen') : t('navWomen')),
       el('nav', { class: 'tabs' }, el('a', { href: '#/members?g=female', class: gender === 'female' ? 'on' : '' }, t('navWomen')),
         el('a', { href: '#/members?g=male', class: gender === 'male' ? 'on' : '' }, t('navMen')),
         el('a', { href: '#/member/new?g=' + gender }, '+ ', t('newMember'))),
+      unnumbered.length ? el('div', { class: 'notice' }, t('memberNoMissing'), unnumbered.length, ' ', t('count'), ' ', assign) : null,
       fq, el('p', { class: 'muted' }, rows.length, ' ', t('count')),
       rows.length ? el('div', { class: 'table-wrap' }, el('table', {},
-        el('thead', {}, el('tr', {}, [t('name'), t('age'), t('region'), KF.label(KF.SECTIONS[2].fields[0], g, KC.lang), incomeHead,
-          KF.label(KF.SECTIONS[2].fields.find((f) => f.k === 'jobDetails'), g, KC.lang), t('status'), KF.label(KF.ADMIN[1], g, KC.lang), t('updated')].map((h) => el('th', {}, h)))), body))
+        el('thead', {}, el('tr', {}, [t('memberNo'), t('name'), t('age'), t('region'), KF.label(KF.SECTIONS[2].fields[0], g, KC.lang), incomeHead,
+          KF.label(KF.SECTIONS[2].fields.find((f) => f.k === 'jobDetails'), g, KC.lang), t('status'), KF.label(KF.ADMIN.find((f) => f.k === 'assigned'), g, KC.lang), t('updated')].map((h) => el('th', {}, h)))), body))
         : el('p', { class: 'muted' }, t('none')));
   }
 
@@ -750,6 +785,7 @@
       el('section', { class: 'card' },
         el('h1', {}, pr.name || '', ' ', badge(ad.status || '', memberStatusLabel(ad.status))),
         suspended ? el('p', { class: 'alert' }, t('suspendedNote'), ad.suspendReason ? '（' + ad.suspendReason + '）' : '') : null,
+        el('p', {}, t('memberNo'), ' ', el('b', {}, m.memberNo || '-')),
         el('p', { class: 'muted' }, t(m.gender), ' · ', t('age'), ' ', age(pr) ?? '-', ' · ', t('updated'), ' ', KC.fmtTime(m.updatedAt), m.updatedBy ? ' (' + m.updatedBy + ')' : '',
           m.sourceUid ? el('span', {}, ' · ', el('a', { href: '#/app/' + m.sourceUid }, t('fromApp'))) : null),
         KC.photoView(await KC.loadPhotos(m.photoKey)),
@@ -790,9 +826,11 @@
 
     const f = el('form', { class: 'card', novalidate: true });
     f.append(el('h1', {}, id ? t('memberEdit') : t('newMember'), ' — ', t(m.gender)));
+    f.append(el('label', { class: 'field', for: 'member-no', style: 'max-width:320px' }, el('span', {}, t('memberNo')),
+      el('input', { id: 'member-no', readonly: true, tabindex: -1, value: m.memberNo || '', placeholder: id ? '-' : t('memberNoAuto') })));
     f.append(el('h2', {}, t('photo')), picker.node);
 
-    const adminGrid = el('div', { class: 'form-grid' }, KF.forGender(KF.ADMIN, g).map((fd) => KC.fieldInput(fd, g, (m.admin || {})[fd.k], 'a')));
+    const adminGrid = el('div', { class: 'form-grid' }, KF.forGender(KF.ADMIN, g).filter((fd) => KC.inForm(fd, m.admin)).map((fd) => KC.fieldInput(fd, g, (m.admin || {})[fd.k], 'a')));
     f.append(el('h2', {}, t('adminSection')), adminGrid);
     // Staff may register members without every self-registration field; only the name is required here.
     const profileFields = KF.SECTIONS.flatMap((s) => KF.forGender(s.fields, g)).map((fd) => Object.assign({}, fd, { req: fd.k === 'name' }));
@@ -825,7 +863,10 @@
           await col('applications').doc(m.sourceUid).set({ suspended: admin.status === 'suspended' }, { merge: true });
         }
         if (id) await ref.update(body);
-        else await ref.set(Object.assign({ gender: m.gender, sourceUid: null, createdAt: KC.ts() }, body));
+        else await KC.db.runTransaction(async (tx) => {
+          const memberNo = await takeNumber(tx, m.gender);
+          tx.set(ref, Object.assign({ memberNo, gender: m.gender, sourceUid: null, createdAt: KC.ts() }, body));
+        });
         KC.toast(t('saved'));
         go('#/member/' + ref.id);
       } catch (err) { KC.fail(err); saveBtn.disabled = false; }

@@ -27,6 +27,7 @@ GitHub Pages(화면) + Firebase(Google 로그인·Firestore 데이터 저장)로
 | `applications/{uid}` | 회원 본인이 제출한 등록 신청 | 본인(읽기, 확인 대기·수정 요청 상태일 때만 수정) / 관리자 |
 | `photos/{key}` | 회원 사진 2장까지 — `{key}`(대표)와 `{key}_2`(1,400px 이하 JPEG로 축소, 위치정보 제거) | 본인 / 관리자 |
 | `members/{id}` | 관리자가 관리하는 정식 회원 정보 + 관리 정보 | 관리자만 |
+| `counters/{KM20261225}` | 그날 마지막으로 부여한 회원번호 순번(KM=남성, KF=여성) | 관리자만 |
 | `members/{id}/records` | 상담·팔로우, 교제·매칭 기록 | 관리자만 |
 | `admins/{uid}` | 관리자 목록(`name`, 메일 알림용 `email`) | Firebase 콘솔에서만 추가·삭제 |
 | `members/{id}/activity` | 직원 행동 이력(승인·소개·정지·소개 제외·답변) | 관리자만 |

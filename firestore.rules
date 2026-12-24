@@ -73,6 +73,11 @@ service cloud.firestore {
       }
     }
 
+    // Last member number given per day and gender, e.g. counters/KM20261225.
+    match /counters/{prefix} {
+      allow read, write: if isAdmin();
+    }
+
     // Suspended accounts (applications/{uid}.suspended, set only by staff) cannot send or answer anything.
     function activeAccount() {
       return signedIn() && exists(appPath(request.auth.uid))

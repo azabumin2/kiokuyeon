@@ -80,6 +80,9 @@ await check('female member: profile over 100 items is refused', async () => deni
 await check('female member: more than 10 family members is refused', async () => denied(await submit('uF', family(11), FEMALE)));
 await put('applications/uM', { gender: str('male'), status: str('approved'), profile: { mapValue: { fields: { name: str('철수') } } } });
 await check('approved member: cannot change photos any more', async () => denied(await photo('uM_2', MALE)));
+await put('counters/KM20261225', { last: { integerValue: '1' } });
+await check('member: cannot read member number counters', async () => denied(await get('counters/KM20261225', MALE)));
+await check('staff: reads member number counters', async () => allowed(await get('counters/KM20261225', ADMIN)));
 // Not signed in
 await check('signed out: cannot read members', async () => denied(await list('members')));
 // Staff

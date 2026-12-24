@@ -163,7 +163,7 @@
   // Admin-only fields stored on the managed member record.
   const ADMIN = [
     { k: 'status', ja: '会員ステータス', ko: '회원 상태', type: 'select', opts: [o('active', '活動中', '활동 중'), o('paused', '休会', '휴회'), o('closed', '退会', '탈퇴'), o('suspended', '利用停止', '이용 정지')] },
-    { k: 'scrumId', ja: '会員番号（SCRUM ID）', ko: '회원번호（SCRUM ID）', type: 'text', max: 40 },
+    { k: 'scrumId', ja: 'SCRUM ID', ko: 'SCRUM ID', type: 'text', max: 40, legacy: true },
     { k: 'assigned', ja: '担当者', ko: '담당자', type: 'text', max: 60 },
     { k: 'identity', ja: '本人確認', ko: '본인 확인', type: 'select', opts: YESNO_CHECK },
     { k: 'single', ja: '独身・婚姻関係書類', ko: '독신·혼인관계 서류', type: 'select', opts: YESNO_CHECK },
