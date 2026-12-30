@@ -4,6 +4,7 @@
   'use strict';
   const { el, t } = KC;
   KC.addStrings({
+    pageTitle: { ja: '会員登録 | 기억・연 Kiokuyeon（未来結婚情報）', ko: '회원 등록 | 기억・연 Kiokuyeon（미래결혼정보）' },
     brand: { ja: '기억・연 Kiokuyeon', ko: '기억・연 Kiokuyeon' },
     tagline: { ja: '未来結婚情報｜日韓国際結婚相談', ko: '미래결혼정보｜한일 국제결혼 상담' },
     heroTitle: { ja: '会員登録・ログイン', ko: '회원 등록·로그인' },
@@ -138,12 +139,12 @@
     return el('header', { class: 'top' }, el('div', { class: 'top-inner' },
       el('a', { class: 'brand', href: './' }, t('brand'), el('small', {}, t('tagline'))),
       el('span', { class: 'spacer' }),
-      KC.langSwitch(() => (live ? form(live.gender, live.snapshot()) : render())),
+      KC.langSwitch(() => { KC.titleCount(unreadReplies() + waitingIntros()); return (live ? form(live.gender, live.snapshot()) : render()); }),
       user ? el('button', { type: 'button', class: 'secondary', onclick: () => { clearDraft(); KC.auth.signOut(); } }, t('logout')) : null));
   }
   function page(...children) {
     app.replaceChildren(header(), el('main', { class: 'narrow' }, ...children),
-      el('footer', {}, '© ', t('brand'), ' · ', el('a', { href: '/' + (KC.lang === 'ko' ? 'ko' : 'ja') + '/' }, t('siteHome')), ' · ', el('a', { href: '/admin.html' }, t('adminLink'))));
+      el('footer', {}, '© ', t('brand'), ' · ', el('a', { href: '/' + KC.lang + '/' }, t('siteHome')), ' · ', el('a', { href: '/admin.html' }, t('adminLink'))));
   }
 
   async function load() {
@@ -292,9 +293,9 @@
         el('p', { class: 'muted', style: 'margin-top:0' }, t('introAt'), ' ', KC.fmtTime(x.createdAt), x.status === 'closed' ? ' · ' + t('introClosed') : ''),
         el('div', { class: 'introcard' },
           c && c.photo ? el('img', { src: c.photo, alt: t('partner') }) : el('div', { class: 'ph' }, t('photo')),
-          el('div', {}, el('h2', { style: 'margin-top:0' }, t('partner'), c ? '（' + t(c.gender) + '）' : ''), dl)),
+          el('div', {}, el('h2', { style: 'margin-top:0' }, t('partner'), c ? KC.paren(t(c.gender)) : ''), dl)),
         x.staffNote ? el('div', { class: 'staffnote' }, el('b', {}, t('staffComment')), el('br'), x.staffNote) : null,
-        el('p', {}, t('myAnswer'), '：', el('span', { class: 'badge ' + mine }, KF.opt(KF.RESP, mine, KC.lang))),
+        el('p', {}, t('myAnswer'), KC.lang === 'en' ? ': ' : '：', el('span', { class: 'badge ' + mine }, KF.opt(KF.RESP, mine, KC.lang))),
         el('div', { class: 'actions' },
           x.status === 'open' && mine === 'pending' ? [el('button', { type: 'button', onclick: answer('yes') }, t('sayYes')),
             el('button', { type: 'button', class: 'secondary', onclick: answer('no') }, t('sayNo'))] : null,
@@ -346,7 +347,7 @@
       el('ul', { class: 'points' }, el('li', {}, t('pt1')), el('li', {}, t('pt2')), el('li', {}, t('pt3'))),
       el('div', { class: 'login-box' },
         inApp ? el('div', { class: 'notice small' }, t('inApp'),
-          /\bLine\//.test(navigator.userAgent) ? el('div', {}, el('a', { href: location.pathname + '?new=1&openExternalBrowser=1' }, t('openBrowser'))) : null) : null,
+          /\bLine\//.test(navigator.userAgent) ? el('div', {}, el('a', { href: location.pathname + '?new=1&lang=' + KC.lang + '&openExternalBrowser=1' }, t('openBrowser'))) : null) : null,
         google, inApp ? null : ms,
         inApp ? null : el('div', { class: 'or' }, el('span', {}, t('orEmail'))),
         el('p', { class: 'muted small' }, t('emailNote')),
@@ -387,7 +388,7 @@
     page(el('section', { class: 'card' },
       el('h1', {}, t('chooseGender')),
       el('p', { class: 'muted' }, t('signedInAs'), user.email || ''),
-      d ? el('p', {}, el('button', { type: 'button', class: 'wide', onclick: () => form(d.gender) }, t('draftResume'), '（', t(d.gender), '）')) : null,
+      d ? el('p', {}, el('button', { type: 'button', class: 'wide', onclick: () => form(d.gender) }, t('draftResume'), KC.paren(t(d.gender)))) : null,
       el('div', { class: 'choice' },
         el('button', { type: 'button', onclick: () => form('female') }, t('femaleReg')),
         el('button', { type: 'button', class: 'secondary', onclick: () => form('male') }, t('maleReg')))));

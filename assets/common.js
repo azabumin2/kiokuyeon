@@ -46,7 +46,7 @@
   // ---------- E-mail + password ----------
   // Any mail address (Naver, Yahoo, Outlook …) can be used. New accounts must open the confirmation
   // link before they can submit a profile (also enforced in firestore.rules).
-  const backUrl = () => ({ url: location.origin + location.pathname });
+  const backUrl = () => ({ url: location.origin + location.pathname + '?lang=' + lang });
   async function emailSignUp(email, password) {
     auth.languageCode = lang;
     const cred = await auth.createUserWithEmailAndPassword(email, password);
@@ -121,25 +121,39 @@
     authNotEnabled: { ja: 'このログイン方法は現在準備中です。', ko: '이 로그인 방법은 현재 준비 중입니다.' },
     authNetwork: { ja: '通信に失敗しました。接続を確認してください。', ko: '통신에 실패했습니다. 인터넷 연결을 확인해 주세요.' },
   };
-  let lang = 'ja';
-  try { const v = localStorage.getItem('kiokuyeon-lang'); if (v === 'ja' || v === 'ko') lang = v; } catch (e) { /* storage unavailable */ }
-  if (lang === 'ja' && !localStorageHas() && (navigator.language || '').toLowerCase().startsWith('ko')) lang = 'ko';
-  function localStorageHas() { try { return localStorage.getItem('kiokuyeon-lang') !== null; } catch (e) { return false; } }
+  // English is offered only where assets/en.js is loaded (the registration page, not the admin screen).
+  const EN = window.KC_EN ? window.KC_EN.TEXT : null;
+  const LANGS = [['ja', '日本語'], ['ko', '한국어']].concat(EN ? [['en', 'English']] : []);
+  const known = (v) => LANGS.some(([code]) => code === v);
+  // Order: ?lang= in the link (sent by the homepage), the last choice on this device, the browser language, Japanese.
+  let lang = '';
+  try { lang = localStorage.getItem('kiokuyeon-lang') || ''; } catch (e) { /* storage unavailable */ }
+  if (!known(lang)) lang = (navigator.language || '').toLowerCase().slice(0, 2);
+  if (!known(lang)) lang = 'ja';
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (known(asked)) setLang(asked);
   document.documentElement.lang = lang;
 
   const extra = {};
   function addStrings(map) { Object.assign(extra, map); }
-  function t(key) { const s = extra[key] || STR[key]; return s ? s[lang] : key; }
+  function t(key) { const s = extra[key] || STR[key]; return !s ? key : lang === 'en' ? EN[key] || s.ja : s[lang]; }
   function setLang(next) {
     lang = next;
     try { localStorage.setItem('kiokuyeon-lang', next); } catch (e) { /* ignore */ }
     document.documentElement.lang = next;
   }
+  // A choice made on the page wins over the ?lang= of the link when the page is reloaded.
+  function dropLangParam() {
+    const u = new URL(location.href);
+    if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(null, '', u); }
+  }
+  // Text in brackets, full-width in Japanese and Korean.
+  const paren = (text) => (lang === 'en' ? ' (' + text + ')' : '（' + text + '）');
   function langSwitch(onChange) {
     const wrap = el('div', { class: 'lang' });
-    [['ja', '日本語'], ['ko', '한국어']].forEach(([code, name]) => {
+    LANGS.forEach(([code, name]) => {
       const b = el('button', { type: 'button', class: code === lang ? 'on' : '', 'aria-pressed': String(code === lang) }, name);
-      b.addEventListener('click', () => { setLang(code); onChange(); });
+      b.addEventListener('click', () => { setLang(code); dropLangParam(); onChange(); });
       wrap.append(b);
     });
     return wrap;
@@ -178,7 +192,7 @@
   function fmtTime(v) {
     const d = v && v.toDate ? v.toDate() : (v instanceof Date ? v : null);
     if (!d) return '';
-    return d.toLocaleString(lang === 'ko' ? 'ko-KR' : 'ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString({ ko: 'ko-KR', en: 'en-GB' }[lang] || 'ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: lang === 'en' ? 'short' : '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   }
 
   // ---------- Form rendering ----------
@@ -285,7 +299,7 @@
   }
   function display(f, g, value) {
     if (value == null || value === '') return '';
-    if (f.type === 'checks') return Array.isArray(value) ? f.opts.filter((x) => value.includes(x.code)).map((x) => x[lang]).join('・') : '';
+    if (f.type === 'checks') return Array.isArray(value) ? f.opts.filter((x) => value.includes(x.code)).map((x) => x[lang]).join(lang === 'en' ? ', ' : '・') : '';
     return f.type === 'select' ? KF.optionLabel(f, value, lang) : String(value);
   }
 
@@ -294,6 +308,7 @@
   // Japanese pages show the era year as well, e.g. 昭和47年/1972年.
   function birthYear(y) {
     if (lang === 'ko') return y + '년';
+    if (lang === 'en') return String(y);
     const era = [[2019, '令和'], [1989, '平成'], [1926, '昭和'], [1912, '大正']].find(([from]) => y >= from);
     return (era ? era[1] + (y === era[0] ? '元' : y - era[0] + 1) + '年/' : '') + y + '年';
   }
@@ -325,7 +340,7 @@
         let v = display(f, g, raw);
         if (!v) return;
         if (f.type === 'textarea') return rest.push(prBox(KF.label(f, g, lang), v));
-        if (f.k === 'birth') v += '（' + t('age') + ' ' + (ageFrom(v) ?? '-') + '）';
+        if (f.k === 'birth') v += paren(t('age') + ' ' + (ageFrom(v) ?? '-'));
         dl.append(el('div', { class: f.wide || v.length > 40 ? 'wide' : null }, el('dt', {}, KF.label(f, g, lang)), el('dd', {}, v)));
       });
       if (dl.childElementCount || rest.length) box.append(el('h2', {}, s[lang]), dl.childElementCount ? dl : '', ...rest);
@@ -407,10 +422,10 @@
   function count(n, red) { return n > 0 ? el('span', { class: 'count' + (red ? ' red' : ''), 'aria-label': String(n) }, String(n)) : null; }
   // Prefix the browser tab title with the number of new items.
   const baseTitle = document.title;
-  function titleCount(n) { document.title = (n > 0 ? '(' + n + ') ' : '') + baseTitle; }
+  function titleCount(n) { document.title = (n > 0 ? '(' + n + ') ' : '') + (extra.pageTitle ? t('pageTitle') : baseTitle); }
   const millis = (v) => (v && v.toMillis ? v.toMillis() : 0);
 
   window.KC = { auth, db, ts, configured: configured || useEmulator, signIn, authOptions, emailSignUp, emailSignIn, resetPassword,
-    resendVerification, needsVerification, authFail, t, addStrings, get lang() { return lang; }, setLang, langSwitch,
+    resendVerification, needsVerification, authFail, t, addStrings, get lang() { return lang; }, setLang, langSwitch, paren,
     el, toast, fail, ageFrom, fmtTime, fieldInput, readFields, missing, display, inForm, profileView, loadPhotos, savePhotos, deletePhotos, photoView, photoPicker, count, titleCount, millis };
 })();

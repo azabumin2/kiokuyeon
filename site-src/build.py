@@ -130,7 +130,7 @@ def header(t: dict, lang: str, page: str) -> str:
 <div class="wrap bar">
 <a class="logo" href="{url(lang, 'index')}" aria-label="{templates.e(t['site_name'])}"><img src="/site/img/logo-soft.png" alt="{templates.e(t['logo_alt'])}" width="232" height="59"></a>
 <nav class="langs" aria-label="Language">{langs}</nav>
-<a class="member" href="/join/">{t['member_btn']}</a>
+<a class="member" href="/join/?lang={lang}">{t['member_btn']}</a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="gnav">{t['menu']}</button>{partner}
 </div>
 <nav id="gnav" class="gnav" aria-label="{templates.e(t['menu'])}"><ul class="wrap">{nav}<li class="cta-li"><a class="btn primary small" href="/{lang}/contact.html#form">{t['cta_book']}</a></li></ul></nav>

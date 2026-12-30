@@ -225,7 +225,7 @@ def page_index_ja(t: dict) -> str:
     videos = section('videos hide-empty', t['videos_h'], video_block(t, 4), t['videos_sub']).replace('<section ', '<section hidden ', 1)
     faq = section('faqs', t['faq_h'], faq_items(t, [1, 13, 5, 3, 4, 14]) + f'<a class="more" href="/ja/faq.html">{t["more_faq"]}</a>'
                   f'<a class="more tight" href="/ja/column.html">{t["more_column"]}</a>')
-    cta = section('cta final', k['final_h'], f'<p>{t["cta_b"]}</p>' + ja_buttons(t) + join_link(t))
+    cta = section('cta final', k['final_h'], f'<p>{t["cta_b"]}</p>' + ja_buttons(t) + join_link(t, 'ja'))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/ja/company.html">{t["more_company"]}</a>')
     return hero + facts3('ja') + worry + why + cmp_ + flow + costs.short('ja') + trust + banner_rail('ja') + base + videos + faq + cta + co
@@ -238,8 +238,8 @@ def facts3(lang: str) -> str:
         for n, u, w, m in emphasis.FACTS3[lang]) + '</ul></div>'
 
 
-def join_link(t: dict) -> str:
-    return f'<p class="join-link">{t["join_note"]}<br><a href="/join/?new=1">{t["btn_join"]}</a></p>'
+def join_link(t: dict, lang: str) -> str:
+    return f'<p class="join-link">{t["join_note"]}<br><a href="/join/?new=1&amp;lang={lang}">{t["btn_join"]}</a></p>'
 
 
 def page_index(t: dict, lang: str) -> str:
@@ -348,7 +348,7 @@ def page_contact(t: dict, lang: str) -> str:
             f'data-msg-err="{e(t["f_err"])}" data-msg-err-sel="{e(t["f_err_sel"])}" data-msg-err-consent="{e(t["f_err_consent"])}" '
             f'data-msg-wait="{e(t["f_wait"])}" data-msg-error="{e(t["f_error"])}"></div>')
     return section('contact', t['contact_h'], f'<p>{t["contact_b"]}</p>' + contact_buttons(t, lang).replace(
-        f'<a class="btn" href="/{lang}/contact.html#form">{t["btn_form"]}</a>', '') + form + msgs + join_link(t), t['contact_sub'])
+        f'<a class="btn" href="/{lang}/contact.html#form">{t["btn_form"]}</a>', '') + form + msgs + join_link(t, lang), t['contact_sub'])
 
 
 def page_privacy(t: dict, lang: str) -> str:

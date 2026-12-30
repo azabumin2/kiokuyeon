@@ -29,7 +29,7 @@ service cloud.firestore {
     }
     function validSubmission(d) {
       return d.status == 'submitted' && d.consent == true && d.hasPhoto is bool
-        && d.lang in ['ja', 'ko'] && d.updatedAt == request.time && validProfile(d.profile);
+        && d.lang in ['ja', 'ko', 'en'] && d.updatedAt == request.time && validProfile(d.profile);
     }
 
     match /admins/{uid} {
@@ -97,7 +97,7 @@ service cloud.firestore {
         && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 2000
         && request.resource.data.name is string && request.resource.data.name.size() <= 100
         && request.resource.data.gender in ['female', 'male']
-        && request.resource.data.lang in ['ja', 'ko']
+        && request.resource.data.lang in ['ja', 'ko', 'en']
         && request.resource.data.get('booking', {}) is map && request.resource.data.get('booking', {}).size() <= 3
         && request.resource.data.get('introId', '') is string && request.resource.data.get('introId', '').size() <= 40
         && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
