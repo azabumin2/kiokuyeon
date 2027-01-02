@@ -183,6 +183,9 @@
       mark(ev.target, '');
       if (!form.querySelector('.invalid')) out.hidden = true;
     }));
+    // Only Japanese and Korean nationals can use the service: say so as soon as another nationality is chosen.
+    const nat = form.elements.nationality;
+    form.addEventListener('change', () => { if (nat.value === 'other') mark(nat, msgs.msgErrNat); }); // on the form: runs after the clearing listener above
     // The contact field follows the chosen method (LINE ID / mail / phone).
     const contact = form.elements.contact;
     const hintLine = form.querySelector('[data-hint-line]');
@@ -198,12 +201,14 @@
       const fd = new FormData(form);
       const v = (k) => String(fd.get(k) || '').trim();
       if (v('website')) { form.reset(); return show(msgs.msgSent); } // bots fill the hidden field
-      const data = { nickname: v('nickname'), region: v('region') || BLANK, age: v('age'), method: v('method'), contact: v('contact'), body: v('body') || BLANK };
+      const data = { nickname: v('nickname'), nationality: v('nationality'), region: v('region') || BLANK, age: v('age'), method: v('method'), contact: v('contact'), body: v('body') || BLANK };
       const hasCountry = !!form.querySelector('input[name="country"]');
       const countries = fd.getAll('country').map(String);
       const bad = [];
       const flag = (n, text) => { mark(n, text); bad.push(n); };
       if (!data.nickname) flag(form.elements.nickname, msgs.msgErr);
+      if (!data.nationality) flag(nat, msgs.msgErrSel);
+      if (data.nationality === 'other') { mark(nat, msgs.msgErrNat); show(msgs.msgErrNat, true); nat.focus(); return undefined; }
       if (!data.age) flag(form.elements.age, msgs.msgErrSel);
       if (hasCountry && !countries.length) flag(form.querySelector('input[name="country"]'), msgs.msgErrSel);
       if (!data.method) flag(form.elements.method, msgs.msgErrSel);

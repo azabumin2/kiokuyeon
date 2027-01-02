@@ -125,7 +125,7 @@
     navSettings: { ja: 'サイト設定', ko: '사이트 설정' },
     newConsults: { ja: '新しい相談申込', ko: '새 상담 신청' },
     cs_new: { ja: '新規', ko: '신규' }, cs_contacted: { ja: '連絡済み', ko: '연락함' }, cs_done: { ja: '完了', ko: '완료' },
-    nickname: { ja: '呼び名', ko: '부를 이름' }, residence: { ja: '国・地域', ko: '나라·지역' }, ageGroup: { ja: '年代', ko: '연령대' },
+    nickname: { ja: '呼び名', ko: '부를 이름' }, nationality: { ja: '国籍', ko: '국적' }, residence: { ja: '国・地域', ko: '나라·지역' }, ageGroup: { ja: '年代', ko: '연령대' },
     contactMethod: { ja: '希望の連絡方法', ko: '원하는 연락 방법' }, wishCountry: { ja: '希望の相手国', ko: '희망 상대 국가' }, contactInfo: { ja: '連絡先', ko: '연락처' },
     pageLang: { ja: 'ページの言語', ko: '페이지 언어' }, staffMemo: { ja: 'スタッフメモ（本人には見えません）', ko: '직원 메모(본인에게 보이지 않음)' },
     consultDetail: { ja: '相談申込の詳細', ko: '상담 신청 상세' },
@@ -879,6 +879,7 @@
   const AGE = { '20s': ['20代', '20대'], '30s': ['30代', '30대'], '40s': ['40代', '40대'], '50s': ['50代', '50대'], '60s+': ['60代以上', '60대 이상'] };
   const METHOD = { line: ['LINE', 'LINE'], kakao: ['カカオトーク', '카카오톡'], email: ['メール', '이메일'], phone: ['電話', '전화'] };
   const COUNTRY = { japan: ['日本', '일본'], laos: ['ラオス', '라오스'], indonesia: ['インドネシア', '인도네시아'] };
+  const NATION = { japan: ['日本', '일본'], korea: ['韓国', '한국'] };
   const countries = (c) => (Array.isArray(c.country) ? c.country.map((k) => pick(COUNTRY, k)).join('・') : '');
   const LANGNAME = { ja: ['日本語', '일본어'], ko: ['韓国語', '한국어'], en: ['英語', '영어'] };
   const pick = (map, k) => (map[k] ? map[k][KC.lang === 'ko' ? 1 : 0] : (k || ''));
@@ -912,6 +913,7 @@
     });
     const dl = el('dl', { class: 'view' },
       el('dt', {}, t('nickname')), el('dd', {}, c.nickname || ''),
+      el('dt', {}, t('nationality')), el('dd', {}, pick(NATION, c.nationality) || '-'),
       el('dt', {}, t('residence')), el('dd', {}, c.region || ''),
       el('dt', {}, t('ageGroup')), el('dd', {}, pick(AGE, c.age)),
       el('dt', {}, t('wishCountry')), el('dd', {}, countries(c) || '-'),

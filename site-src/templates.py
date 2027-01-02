@@ -333,6 +333,8 @@ def page_contact(t: dict, lang: str) -> str:
     methods = ([('line', 'm_line')] if lang == 'ja' else [('kakao', 'm_kakao')] if lang == 'ko' else []) + methods
     form = (f'<form class="consult card" id="form" novalidate data-lang="{lang}">'
             f'<label><span>{t["f_nick"]}<em>{t["req"]}</em></span><input name="nickname" maxlength="40" required autocomplete="nickname"></label>'
+            f'<label><span>{t["f_nat"]}<em>{t["req"]}</em></span><select name="nationality" required><option value=""></option>'
+            + opt('nat', [('japan', 'nat_japan'), ('korea', 'nat_korea'), ('other', 'nat_other')]) + '</select></label>'
             f'<label><span>{t["f_region"]}<em class="opt">{t["opt"]}</em></span><input name="region" maxlength="60" placeholder="{e(t["f_region_ph"])}"></label>'
             f'<label><span>{t["f_age"]}<em>{t["req"]}</em></span><select name="age" required><option value=""></option>'
             + opt('age', [('20s', 'age20'), ('30s', 'age30'), ('40s', 'age40'), ('50s', 'age50'), ('60s+', 'age60')]) + '</select></label>'
@@ -351,7 +353,7 @@ def page_contact(t: dict, lang: str) -> str:
             f'<p class="result wide" role="status" hidden></p></form>')
     msgs = (f'<div hidden data-msg-sent="{e(t["f_sent"])}" data-msg-missing="{e(t["f_missing"])}" '
             f'data-msg-err="{e(t["f_err"])}" data-msg-err-sel="{e(t["f_err_sel"])}" data-msg-err-consent="{e(t["f_err_consent"])}" '
-            f'data-msg-wait="{e(t["f_wait"])}" data-msg-error="{e(t["f_error"])}"></div>')
+            f'data-msg-err-nat="{e(t["f_err_nat"])}" data-msg-wait="{e(t["f_wait"])}" data-msg-error="{e(t["f_error"])}"></div>')
     return section('contact', t['contact_h'], eligibility(t) + f'<p>{t["contact_b"]}</p>' + contact_buttons(t, lang).replace(
         f'<a class="btn" href="/{lang}/contact.html#form">{t["btn_form"]}</a>', '') + form + msgs + join_link(t, lang), t['contact_sub'])
 

@@ -43,6 +43,9 @@ await check('anonymous valid consult is accepted', async () => { const r = await
 await check('body over 2000 chars is rejected', async () => !(await createConsult(consultFields({ body: str('あ'.repeat(2001)) }))).ok);
 await check('extra field is rejected', async () => !(await createConsult(consultFields({ x: str('1') }))).ok);
 await check("status other than 'new' is rejected", async () => !(await createConsult(consultFields({ status: str('done') }))).ok);
+await check('Japanese nationality is accepted', async () => (await createConsult(consultFields({ nationality: str('japan') }))).ok);
+await check('Korean nationality is accepted', async () => (await createConsult(consultFields({ nationality: str('korea') }))).ok);
+await check('other nationality is rejected', async () => !(await createConsult(consultFields({ nationality: str('other') }))).ok);
 await check('consent false is rejected', async () => !(await createConsult(consultFields({ consent: { booleanValue: false } }))).ok);
 await check('anonymous cannot read consults', async () => !(await fetch(`${DOCS}/consults/${firstId}`)).ok);
 await check('anonymous can read site/settings', async () => (await fetch(`${DOCS}/site/settings`)).ok);

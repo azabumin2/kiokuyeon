@@ -140,7 +140,7 @@ service cloud.firestore {
     // Consultation requests from the public homepage (no sign-in). Create only, strictly shaped.
     function shortStr(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
     match /consults/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['nickname', 'region', 'age', 'method', 'contact', 'body', 'country', 'consent', 'lang', 'status', 'createdAt'])
+      allow create: if request.resource.data.keys().hasOnly(['nickname', 'nationality', 'region', 'age', 'method', 'contact', 'body', 'country', 'consent', 'lang', 'status', 'createdAt'])
         && request.resource.data.keys().hasAll(['nickname', 'region', 'age', 'method', 'contact', 'body', 'consent', 'lang', 'status', 'createdAt'])
         && shortStr(request.resource.data.nickname, 1, 40)
         && shortStr(request.resource.data.region, 1, 60)
@@ -148,6 +148,8 @@ service cloud.firestore {
         && request.resource.data.method in ['line', 'kakao', 'email', 'phone']
         && shortStr(request.resource.data.contact, 3, 120)
         && shortStr(request.resource.data.body, 1, 2000)
+        // Japanese and Korean nationals only (optional here so a page cached before 2027-01-02 still works).
+        && (!('nationality' in request.resource.data) || request.resource.data.nationality in ['japan', 'korea'])
         // Wished partner country (Korean page only): one to three of japan / laos / indonesia.
         && (!('country' in request.resource.data) || (request.resource.data.country is list
               && request.resource.data.country.size() >= 1 && request.resource.data.country.size() <= 3
