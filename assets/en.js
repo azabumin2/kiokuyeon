@@ -25,6 +25,7 @@
     brand: '기억・연 Kiokuyeon', tagline: 'Korea–Japan marriage consultation',
     heroTitle: 'Member registration & login', heroText: 'After you register, our staff will review your details and contact you.',
     pt1: 'Only six fields are required. You can add the rest later', pt2: 'Our service is completely free of charge for women members', pt3: 'Your profile is never listed for other members to browse',
+    eligible: 'Our service is currently open to Japanese and Korean nationals only. We do not accept membership applications from people of other nationalities living outside Japan and Korea.',
     inApp: 'You cannot log in with Google inside this app’s built-in browser. Please register with your email address below, or open this page in Safari or Chrome.',
     openBrowser: 'Open in your usual browser',
     langAsk: '2. How well do you speak Korean? (optional)', langAskM: '2. How well do you speak Japanese? (optional)',

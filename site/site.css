@@ -419,3 +419,8 @@ html:lang(ja) .hero .sub, html:lang(ja) .lead, html:lang(ja) .facts p, html:lang
 html:lang(ja) .pay dd { word-break: auto-phrase; }
 html:lang(ko) .pay dd, html:lang(ko) .costs { word-break: keep-all; }
 @media (max-width: 600px) { .pay > div { grid-template-columns: 1fr; gap: 6px; } .pay dt { justify-self: start; padding: 3px 14px; } }
+
+/* Who can join (Japanese and Korean nationals only) */
+.eligible { max-width: 820px; margin: 28px auto; padding: 18px 22px; background: #fff; border: 2px solid var(--navy); border-radius: 14px; text-align: left; }
+.eligible h3 { margin: 0 0 .4em; color: var(--navy); }
+.eligible p { margin: 0; }

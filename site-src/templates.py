@@ -64,6 +64,11 @@ def faq_items(t: dict, keys: list[int]) -> str:
         f'<details><summary>{t[f"faq{i}_q"]}</summary><div>{para(t[f"faq{i}_a"])}</div></details>' for i in keys) + '</div>'
 
 
+def eligibility(t: dict) -> str:
+    """Who can join: Japanese and Korean nationals only (owner's decision, 2027-01-02)."""
+    return f'<div class="eligible" role="note"><h3>{t["elig_h"]}</h3><p>{t["elig_b"]}</p></div>'
+
+
 def company_table(t: dict) -> str:
     rows = [
         (t['co_name'], FACTS['company']),
@@ -223,12 +228,12 @@ def page_index_ja(t: dict) -> str:
                    f'<div class="split">{photo("office-main.webp", t["office_alt"], t, note=t["office_cap"])}<div><div class="card"><h3>{t["hq_h"]}</h3><p>{t["hq_b"]}</p></div>{japan_block(t)}</div></div>')
     # The video section stays out of sight until at least one approved video is set (site.js).
     videos = section('videos hide-empty', t['videos_h'], video_block(t, 4), t['videos_sub']).replace('<section ', '<section hidden ', 1)
-    faq = section('faqs', t['faq_h'], faq_items(t, [1, 13, 5, 3, 4, 14]) + f'<a class="more" href="/ja/faq.html">{t["more_faq"]}</a>'
+    faq = section('faqs', t['faq_h'], faq_items(t, [1, 13, 5, 3, 4, 14, 15]) + f'<a class="more" href="/ja/faq.html">{t["more_faq"]}</a>'
                   f'<a class="more tight" href="/ja/column.html">{t["more_column"]}</a>')
     cta = section('cta final', k['final_h'], f'<p>{t["cta_b"]}</p>' + ja_buttons(t) + join_link(t, 'ja'))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/ja/company.html">{t["more_company"]}</a>')
-    return hero + facts3('ja') + worry + why + cmp_ + flow + costs.short('ja') + trust + banner_rail('ja') + base + videos + faq + cta + co
+    return hero + facts3('ja') + f'<div class="wrap">{eligibility(t)}</div>' + worry + why + cmp_ + flow + costs.short('ja') + trust + banner_rail('ja') + base + videos + faq + cta + co
 
 
 def facts3(lang: str) -> str:
@@ -267,12 +272,12 @@ def page_index(t: dict, lang: str) -> str:
     flow = section('flow', t['flow_h'], steps(t) + f'<a class="more" href="/{lang}/flow.html">{t["more_flow"]}</a>', t['flow_sub'])
     base = section('base', t['base_h'],
                    f'<div class="split">{photo("office-main.webp", t["office_alt"], t, note=t["office_cap"])}<div><div class="card"><h3>{t["hq_h"]}</h3><p>{t["hq_b"]}</p></div>{japan_block(t)}</div></div>')
-    faq = section('faqs', t['faq_h'], faq_items(t, [1, 2, 3, 4]) + f'<a class="more" href="/{lang}/faq.html">{t["more_faq"]}</a>')
+    faq = section('faqs', t['faq_h'], faq_items(t, [1, 15, 2, 3, 4]) + f'<a class="more" href="/{lang}/faq.html">{t["more_faq"]}</a>')
     cta = section('cta', t['cta_h'], f'<p>{t["cta_b"]}</p>' + contact_buttons(t, lang))
     co = section('company', t['co_h'], f'<div class="split2">{company_table(t)}{insurance_card(t)}</div>'
                  f'<a class="more" href="/{lang}/company.html">{t["more_company"]}</a>')
     rail = banner_rail(lang)
-    return hero + facts3(lang) + rail + country_section(lang) + videos + trust + support + flow + costs.short(lang) + base + faq + cta + co
+    return hero + facts3(lang) + f'<div class="wrap">{eligibility(t)}</div>' + rail + country_section(lang) + videos + trust + support + flow + costs.short(lang) + base + faq + cta + co
 
 
 def page_about(t: dict, lang: str) -> str:
@@ -311,7 +316,7 @@ def page_column(t: dict, lang: str) -> str:
 
 
 def page_faq(t: dict, lang: str) -> str:
-    return section('faqs', t['faq_h'], faq_items(t, list(range(1, 15))))
+    return section('faqs', t['faq_h'], faq_items(t, [1, 15, *range(2, 15)]))
 
 
 def page_company(t: dict, lang: str) -> str:
@@ -347,7 +352,7 @@ def page_contact(t: dict, lang: str) -> str:
     msgs = (f'<div hidden data-msg-sent="{e(t["f_sent"])}" data-msg-missing="{e(t["f_missing"])}" '
             f'data-msg-err="{e(t["f_err"])}" data-msg-err-sel="{e(t["f_err_sel"])}" data-msg-err-consent="{e(t["f_err_consent"])}" '
             f'data-msg-wait="{e(t["f_wait"])}" data-msg-error="{e(t["f_error"])}"></div>')
-    return section('contact', t['contact_h'], f'<p>{t["contact_b"]}</p>' + contact_buttons(t, lang).replace(
+    return section('contact', t['contact_h'], eligibility(t) + f'<p>{t["contact_b"]}</p>' + contact_buttons(t, lang).replace(
         f'<a class="btn" href="/{lang}/contact.html#form">{t["btn_form"]}</a>', '') + form + msgs + join_link(t, lang), t['contact_sub'])
 
 
