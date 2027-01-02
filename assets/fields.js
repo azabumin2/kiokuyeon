@@ -55,6 +55,13 @@
   // legacy: shown in the form only when it already has a value (replaced by a newer field).
   // hint: guide text under the label; rows: height of a text area.
   // g: 'f' = women only, 'm' = men only. lab: per-gender label override.
+  // Older profiles hold the nationality as typed text, e.g. 日本 / 대한민국 / Korean.
+  function nationCode(v) {
+    const s = String(v).trim().toLowerCase();
+    if (/^(日本(国|人|国籍|籍)?|일본(인|국적)?|japan(ese)?)$/.test(s)) return 'japan';
+    if (/^((大韓民国|韓国)(人|国籍|籍)?|(대한민국|한국)(인|국적)?|(south |republic of )?korean?)$/.test(s)) return 'korea';
+    return v;
+  }
   const SECTIONS = [
     { id: 'basic', ja: '基本情報', ko: '기본 정보', fields: [
       { k: 'name', ja: '氏名', ko: '성명', type: 'text', max: 100, req: true },
@@ -65,7 +72,8 @@
       { k: 'birthOrder', g: 'm', ja: '続柄', ko: '형제 순서', type: 'select', opts: [o('1', '長男', '장남'), o('2', '次男', '차남'), o('3', '三男', '삼남'), o('4', '四男以降', '사남 이하')] },
       { k: 'birthOrder', g: 'f', ja: '続柄', ko: '자매 순서', type: 'select', opts: [o('1', '長女', '장녀'), o('2', '次女', '차녀'), o('3', '三女', '삼녀'), o('4', '四女以降', '사녀 이하')] },
       { k: 'birthplace', ja: '出身地', ko: '출신지', type: 'text', max: 80 },
-      { k: 'nationality', ja: '国籍', ko: '국적', type: 'text', max: 60 },
+      // Only Japanese and Korean nationals may register (member.js and firestore.rules refuse the rest). Was free text until 2027-01-02.
+      { k: 'nationality', ja: '国籍', ko: '국적', type: 'select', req: true, parse: nationCode, opts: [o('japan', '日本', '일본'), o('korea', '韓国', '한국'), o('other', 'その他の国籍', '그 밖의 국적')] },
     ]},
     { id: 'contact', ja: '連絡先', ko: '연락처', fields: [
       { k: 'email', ja: 'メールアドレス', ko: '이메일', type: 'email', max: 254, req: true },

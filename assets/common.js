@@ -263,8 +263,11 @@
     const v = value == null ? '' : String(value);
     let input;
     if (f.type === 'select') {
+      const cur = f.parse && v ? f.parse(v) : v;
       input = el('select', { id, name: f.k }, el('option', { value: '' }, '—'),
-        f.opts.map((x) => el('option', { value: x.code, selected: x.code === v }, x[lang])));
+        f.opts.map((x) => el('option', { value: x.code, selected: x.code === cur }, x[lang])),
+        // Text saved before the field became a list stays visible instead of being dropped.
+        f.parse && cur && !f.opts.some((x) => x.code === cur) ? el('option', { value: cur, selected: true }, cur) : null);
     } else if (f.type === 'textarea') {
       input = el('textarea', { id, name: f.k, maxlength: f.max, rows: f.rows || 4 });
       input.value = v;

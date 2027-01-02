@@ -24,7 +24,8 @@
     pageTitle: 'Member registration | 기억・연 Kiokuyeon (未来結婚情報)',
     brand: '기억・연 Kiokuyeon', tagline: 'Korea–Japan marriage consultation',
     heroTitle: 'Member registration & login', heroText: 'After you register, our staff will review your details and contact you.',
-    pt1: 'Only six fields are required. You can add the rest later', pt2: 'Our service is completely free of charge for women members', pt3: 'Your profile is never listed for other members to browse',
+    pt1: 'Only seven fields are required. You can add the rest later', pt2: 'Our service is completely free of charge for women members', pt3: 'Your profile is never listed for other members to browse',
+    nationOnly: 'We are sorry. Our service is currently open to Japanese and Korean nationals only, so we cannot accept your registration.',
     eligible: 'Our service is currently open to Japanese and Korean nationals only. We do not accept membership applications from people of other nationalities living outside Japan and Korea.',
     inApp: 'You cannot log in with Google inside this app’s built-in browser. Please register with your email address below, or open this page in Safari or Chrome.',
     openBrowser: 'Open in your usual browser',
@@ -47,7 +48,7 @@
     verifySent: 'We have sent the confirmation email again.', verifyNotYet: 'Your address is not confirmed yet. Please open the link in the email.',
     privacyNote: 'Only you and our staff can see your registration. It is never made public to other members.',
     chooseGender: 'Please choose your registration type', femaleReg: 'Register as a woman', maleReg: 'Register as a man',
-    formTitle: 'Profile registration', formIntro: 'You can register with just the six required fields.',
+    formTitle: 'Profile registration', formIntro: 'You can register with just the seven required fields.',
     consent: 'I agree that the personal information I enter will be used to provide the marriage consultation service (review by staff, contacting me, and introducing partners).',
     privacyTitle: 'Handling of personal information', consentMissing: 'Your consent to the handling of personal information is required.',
     submit: 'Register', resubmit: 'Save changes and submit again',
@@ -78,7 +79,7 @@
     '興味・一問一答': 'Interests and Q&A', '言語': 'Language',
     // basic
     '氏名': 'Full name', '英文氏名（姓）': 'Family name in English (as in passport)', '英文氏名（名）': 'Given name in English (as in passport)', '生年月日': 'Date of birth',
-    'お住まいの地域（都道府県・市区町村）': 'Where you live (country, prefecture or state, city)', 'birthOrder/続柄': 'Birth order', '出身地': 'Place of birth', '国籍': 'Nationality',
+    'お住まいの地域（都道府県・市区町村）': 'Where you live (country, prefecture or state, city)', 'birthOrder/続柄': 'Birth order', '出身地': 'Place of birth', '国籍': 'Nationality', 'nationality/日本': 'Japanese', 'nationality/韓国': 'Korean', 'その他の国籍': 'Other nationality',
     '長男': 'Eldest son', '次男': 'Second son', '三男': 'Third son', '四男以降': 'Fourth son or later', '長女': 'Eldest daughter', '次女': 'Second daughter', '三女': 'Third daughter', '四女以降': 'Fourth daughter or later',
     // contact
     'メールアドレス': 'Email address', '電話番号': 'Phone number', 'LINE ID': 'LINE ID', 'カカオトークID': 'KakaoTalk ID', '希望する連絡手段': 'Preferred way to contact you',

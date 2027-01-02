@@ -274,5 +274,5 @@ T = {
     'ph_phone': 'e.g. +81 90-0000-0000',
     'f_line_hint': '',
     'btn_join': 'Go to registration',
-    'join_note': 'Already decided to register? Only six fields are required.',
+    'join_note': 'Already decided to register? Only seven fields are required.',
 }

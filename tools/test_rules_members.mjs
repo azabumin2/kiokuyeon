@@ -68,7 +68,7 @@ const stamp = (...f) => f.map((fieldPath) => ({ fieldPath, setToServerValue: 'RE
 const photo = (key, auth) => commit([{ update: { name: name('photos/' + key), fields: { data: str('z') } }, updateTransforms: stamp('updatedAt') }], auth);
 const submit = (uid, extra, auth, lang = 'ja') => commit([{ update: { name: name('applications/' + uid), fields: {
   gender: str('female'), status: str('submitted'), consent: { booleanValue: true }, hasPhoto: { booleanValue: true }, lang: str(lang),
-  profile: { mapValue: { fields: { name: str('花子'), birth: str('1990-01-01'), region: str('東京都'), email: str('f@example.com'), ...extra } } } } },
+  profile: { mapValue: { fields: { name: str('花子'), birth: str('1990-01-01'), region: str('東京都'), email: str('f@example.com'), nationality: str('japan'), ...extra } } } } },
   updateMask: { fieldPaths: ['gender', 'status', 'consent', 'hasPhoto', 'lang', 'profile'] }, updateTransforms: stamp('updatedAt') }], auth);
 const many = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['k' + i, str('1')]));
 const family = (n) => ({ familyMembers: { arrayValue: { values: Array.from({ length: n }, () => ({ mapValue: { fields: { rel: str('father') } } })) } } });
@@ -77,6 +77,8 @@ await check('female member: cannot save a third photo', async () => denied(await
 await check('male member: cannot read or replace a female second photo', async () => denied(await get('photos/uF_2', MALE)) && denied(await photo('uF_2', MALE)));
 await check('female member: submits a profile with 80 items and family', async () => allowed(await submit('uF', { ...many(70), ...family(5) }, FEMALE)));
 await check('female member: submits from the English page, unknown language is refused', async () => allowed(await submit('uF', {}, FEMALE, 'en')) && denied(await submit('uF', {}, FEMALE, 'fr')));
+await check('female member: Korean nationality is accepted, another nationality or none is refused', async () => allowed(await submit('uF', { nationality: str('korea') }, FEMALE))
+  && denied(await submit('uF', { nationality: str('other') }, FEMALE)) && denied(await submit('uF', { nationality: str('Brazil') }, FEMALE)) && denied(await submit('uF', { nationality: { nullValue: null } }, FEMALE)));
 await check('female member: profile over 100 items is refused', async () => denied(await submit('uF', many(100), FEMALE)));
 await check('female member: more than 10 family members is refused', async () => denied(await submit('uF', family(11), FEMALE)));
 await put('applications/uM', { gender: str('male'), status: str('approved'), profile: { mapValue: { fields: { name: str('철수') } } } });

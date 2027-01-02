@@ -9,18 +9,19 @@
     tagline: { ja: '未来結婚情報｜日韓国際結婚相談', ko: '미래결혼정보｜한일 국제결혼 상담' },
     heroTitle: { ja: '会員登録・ログイン', ko: '회원 등록·로그인' },
     heroText: { ja: 'ご登録後、担当スタッフが内容を確認してご連絡いたします。', ko: '등록하시면 담당자가 내용을 확인한 후 연락드립니다.' },
-    pt1: { ja: '必須項目は6つだけ。残りはあとから追加できます', ko: '필수 항목은 6개뿐입니다. 나머지는 나중에 추가할 수 있습니다' },
+    pt1: { ja: '必須項目は7つだけ。残りはあとから追加できます', ko: '필수 항목은 7개뿐입니다. 나머지는 나중에 추가할 수 있습니다' },
     pt2: { ja: '女性会員は、ご利用料金すべて無料', ko: '여성 회원은 이용 요금 전액 무료' },
     pt3: { ja: 'ほかの会員に一覧で公開されることはありません', ko: '다른 회원에게 목록으로 공개되지 않습니다' },
     eligible: { ja: '当サービスは現在、日本人の方と韓国人の方のみを対象としております。日本・韓国以外の国にお住まいの外国籍の方は、会員登録をお受けしておりません。',
       ko: '저희 서비스는 현재 한국인과 일본인만을 대상으로 운영하고 있습니다. 한국·일본 이외의 국가에 거주하시는 외국인은 회원으로 가입하실 수 없습니다.' },
+    nationOnly: { ja: '申し訳ございません。現在、日本人の方と韓国人の方のみを対象としているため、会員登録をお受けできません。', ko: '죄송합니다. 현재 한국인과 일본인만 가입하실 수 있어 회원 등록을 받을 수 없습니다.' },
     login: { ja: 'Googleで登録・ログイン', ko: 'Google로 가입·로그인' },
     inApp: { ja: 'アプリ内のブラウザでは、Googleでのログインができません。下のメールアドレスで登録するか、SafariやChromeで開いてください。', ko: '앱 안의 브라우저에서는 Google 로그인을 할 수 없습니다. 아래 이메일로 가입하시거나 Safari·Chrome으로 열어 주세요.' },
     openBrowser: { ja: 'いつものブラウザで開く', ko: '기본 브라우저로 열기' },
     langAsk: { ja: '2. 韓国語はどのくらい話せますか？（任意）', ko: '2. 한국어를 어느 정도 하시나요?（선택）' },
     langAskM: { ja: '2. 日本語はどのくらい話せますか？（任意）', ko: '2. 일본어를 어느 정도 하시나요?（선택）' },
     interpNote: { ja: '話せなくても大丈夫です。オンラインお見合いには、毎回プロの通訳が無料で同席します。', ko: '못 하셔도 괜찮습니다. 온라인 맞선에는 매번 전문 통역사가 무료로 함께합니다.' },
-    secNeed: { ja: '1. 必須項目（6つ）', ko: '1. 필수 항목（6개）' },
+    secNeed: { ja: '1. 必須項目（7つ）', ko: '1. 필수 항목（7개）' },
     secMore: { ja: '3. くわしいプロフィール（任意）', ko: '3. 자세한 프로필（선택）' },
     secMoreNote: { ja: 'ここは空欄のままでも登録できます。スタッフが確認を始めるまでは、あとから追加できます。', ko: '비워 두어도 등록할 수 있습니다. 담당자가 확인을 시작하기 전까지는 나중에 추가할 수 있습니다.' },
     draftNote: { ja: '入力した内容は、この端末に自動で保存されます（写真を除く）。7日間、またはログアウトするまで残ります。', ko: '입력한 내용은 이 기기에 자동으로 저장됩니다（사진 제외）. 7일 동안 또는 로그아웃할 때까지 남습니다.' },
@@ -57,7 +58,7 @@
     femaleReg: { ja: '女性会員として登録', ko: '여성 회원으로 등록' },
     maleReg: { ja: '男性会員として登録', ko: '남성 회원으로 등록' },
     formTitle: { ja: 'プロフィール登録', ko: '프로필 등록' },
-    formIntro: { ja: 'まずは必須の6項目だけで登録できます。', ko: '먼저 필수 6개 항목만으로 등록할 수 있습니다.' },
+    formIntro: { ja: 'まずは必須の7項目だけで登録できます。', ko: '먼저 필수 7개 항목만으로 등록할 수 있습니다.' },
     consent: { ja: '入力した個人情報を、結婚相談サービスの提供（スタッフによる確認・ご連絡・お相手のご紹介）のために利用することに同意します。', ko: '입력한 개인정보를 결혼 상담 서비스 제공（직원의 확인·연락·상대 소개）을 위해 이용하는 데 동의합니다.' },
     privacyTitle: { ja: '個人情報の取扱い', ko: '개인정보 처리' },
     consentMissing: { ja: '個人情報の取扱いへの同意が必要です。', ko: '개인정보 처리에 대한 동의가 필요합니다.' },
@@ -473,10 +474,11 @@
       if (!m) { m = el('small', { class: 'err' }); box.append(m); }
       m.textContent = text;
     }
+    const refused = (v) => !!v && !['japan', 'korea'].includes(v);
     ['input', 'change'].forEach((type) => f.addEventListener(type, (e) => {
       if (e.target.name === 'langLevel') showLangNote(e.target.value);
       if (e.target.name === 'birth') f.querySelector('#age-auto').value = KC.ageFrom(e.target.value) ?? '';
-      if (e.target.name || e.target === consent) mark(e.target, '');
+      if (e.target.name || e.target === consent) mark(e.target, e.target.name === 'nationality' && refused(e.target.value) ? t('nationOnly') : '');
       if (e.target.type !== 'file' && !appDoc) saveDraft(gender, KC.readFields(f, all));
     }));
 
@@ -495,7 +497,7 @@
       all.forEach((fd) => {
         const n = f.querySelector('[name="' + fd.k + '"]');
         if (!n) return;
-        const text = fd.req && values[fd.k] == null ? t('fieldMissing') : !n.checkValidity() ? t('fieldBad') : '';
+        const text = fd.req && values[fd.k] == null ? t('fieldMissing') : !n.checkValidity() ? t('fieldBad') : fd.k === 'nationality' && refused(values.nationality) ? t('nationOnly') : '';
         mark(n, text);
         if (text) bad.push(n);
       });

@@ -23,6 +23,7 @@ service cloud.firestore {
         && p.birth is string && p.birth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && p.region is string && p.region.size() > 0 && p.region.size() <= 80
         && p.email is string && p.email.size() <= 254
+        && p.nationality in ['japan', 'korea'] // Japanese and Korean nationals only
         && p.get('familyMembers', []) is list && p.get('familyMembers', []).size() <= 10
         && p.get('interests', {}) is map && p.get('interests', {}).size() <= 40
         && p.get('qa', {}) is map && p.get('qa', {}).size() <= 40;
